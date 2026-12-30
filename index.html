@@ -642,6 +642,14 @@ async function syncOfflineChanges() {
       } else if (task.action === "delete") {
         result = await db.from("monthly_items").delete()
           .eq("id",task.id).eq("user_id",user.id);
+      } else if (task.action === "deleteRecurring") {
+        // Remove all monthly copies first, then remove the recurring template.
+        result = await db.from("monthly_items").delete()
+          .eq("template_id",task.templateId).eq("user_id",user.id);
+        if (!result.error) {
+          result = await db.from("recurring_templates").delete()
+            .eq("id",task.templateId).eq("user_id",user.id);
+        }
       } else {
         queue.shift();
         saveQueue(queue);
@@ -696,18 +704,52 @@ $("list").addEventListener("click", async event => {
   if (!button) return;
 
   const id = button.dataset.delete;
-  if (!confirm("Padam item ini daripada bulan yang dipilih?")) return;
+  const item = items.find(entry => entry.id === id);
+  if (!item) return;
 
-  items = items.filter(entry => entry.id !== id);
-  saveLocal();
-  render();
+  const isRecurring = Boolean(item.template_id);
+  const confirmText = isRecurring
+    ? `Padam "${item.title}" daripada SEMUA bulan dan hentikan pengulangan bulanan? Rekod item ini dalam bulan-bulan lain juga akan dipadam.`
+    : `Padam "${item.title}" daripada bulan ini sahaja?`;
 
-  if (navigator.onLine) {
-    const result = await db.from("monthly_items").delete()
-      .eq("id",id).eq("user_id",user.id);
-    if (result.error) addToQueue({action:"delete",id});
+  if (!confirm(confirmText)) return;
+
+  if (isRecurring) {
+    // Remove all visible copies from the local cache, not just this month.
+    const templateId = item.template_id;
+    items = items.filter(entry => entry.template_id !== templateId);
+    saveLocal();
+    render();
+
+    if (navigator.onLine) {
+      let result = await db.from("monthly_items").delete()
+        .eq("template_id",templateId).eq("user_id",user.id);
+      if (!result.error) {
+        result = await db.from("recurring_templates").delete()
+          .eq("id",templateId).eq("user_id",user.id);
+      }
+      if (result.error) {
+        addToQueue({action:"deleteRecurring",templateId});
+        $("empty").textContent = "Permintaan padam disimpan untuk sync semula. Semak sambungan internet.";
+      } else {
+        $("empty").textContent = "Item dan pengulangan bulanannya telah dipadam daripada semua bulan.";
+      }
+    } else {
+      addToQueue({action:"deleteRecurring",templateId});
+      $("empty").textContent = "Permintaan padam disimpan. Ia akan sync apabila internet kembali.";
+    }
   } else {
-    addToQueue({action:"delete",id});
+    items = items.filter(entry => entry.id !== id);
+    saveLocal();
+    render();
+
+    if (navigator.onLine) {
+      const result = await db.from("monthly_items").delete()
+        .eq("id",id).eq("user_id",user.id);
+      if (result.error) addToQueue({action:"delete",id});
+    } else {
+      addToQueue({action:"delete",id});
+    }
   }
 });
 
