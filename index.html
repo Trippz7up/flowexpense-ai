@@ -338,19 +338,65 @@ async function addItem() {
     $("addBtn").disabled = false;
   }
 }
-$("list").addEventListener("change",async e=>{
-  const id=e.target.dataset.check;if(!id)return;
-  const result=await db.from("monthly_items").update({completed:e.target.checked})
-    .eq("id",id).eq("user_id",user.id);
-  if(result.error){alert(result.error.message);return}
-  await loadMonth();
+$("list").addEventListener("change", async e => {
+  const id = e.target.dataset.check;
+  if (!id) return;
+
+  const item = items.find(x => x.id === id);
+  if (!item) return;
+
+  item.completed = e.target.checked;
+  saveLocal();
+  render();
+
+  if (navigator.onLine) {
+    const result = await db.from("monthly_items")
+      .upsert(item);
+
+    if (result.error) {
+      addToQueue({
+        action: "upsert",
+        table: "monthly_items",
+        row: item
+      });
+    }
+  } else {
+    addToQueue({
+      action: "upsert",
+      table: "monthly_items",
+      row: item
+    });
+  }
 });
-$("list").addEventListener("click",async e=>{
-  const id=e.target.dataset.delete;if(!id)return;
-  if(!confirm("Padam item ini daripada bulan yang dipilih?"))return;
-  const result=await db.from("monthly_items").delete().eq("id",id).eq("user_id",user.id);
-  if(result.error){alert(result.error.message);return}
-  await loadMonth();
+
+$("list").addEventListener("click", async e => {
+  const id = e.target.dataset.delete;
+  if (!id) return;
+
+  if (!confirm("Padam item ini daripada bulan yang dipilih?")) return;
+
+  items = items.filter(x => x.id !== id);
+  saveLocal();
+  render();
+
+  if (navigator.onLine) {
+    const result = await db.from("monthly_items")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (result.error) {
+      addToQueue({
+        action: "delete",
+        id
+      });
+    }
+  } else {
+    addToQueue({
+      action: "delete",
+      id
+    });
+  }
 });
 $("addBtn").onclick=addItem;
 $("prevBtn").onclick=async()=>{monthDate.setMonth(monthDate.getMonth()-1);await loadMonth()};
