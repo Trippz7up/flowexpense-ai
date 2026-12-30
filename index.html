@@ -50,7 +50,7 @@
     .status{font-size:12px;padding:7px 10px;border-radius:20px;background:#252d3c;color:var(--muted)}
     .status.online{color:var(--green)}.status.offline{color:var(--gold)}
     .section-note{font-size:12px;color:var(--muted);line-height:1.5}
-    @media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:11px}.stat strong{font-size:19px}.panel{padding:16px}.calendar-day{min-height:54px}}
+    @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:11px}.stat strong{font-size:17px}.panel{padding:16px}.calendar-day{min-height:54px}}
   </style>
 </head>
 <body>
@@ -87,6 +87,8 @@
       <div class="stat"><span class="small">Jumlah item</span><strong id="total">0</strong></div>
       <div class="stat"><span class="small">Selesai</span><strong id="completed">0</strong></div>
       <div class="stat"><span class="small">Belum selesai</span><strong id="pending">0</strong></div>
+      <div class="stat"><span class="small">Jumlah (RM)</span><strong id="amount">RM 0.00</strong></div>
+      <div class="stat"><span class="small">Selesai (RM)</span><strong id="paid">RM 0.00</strong></div>
     </section>
 
     <section class="panel">
@@ -138,27 +140,17 @@
       <div id="addMessage" class="small"></div>
     </section>
 
-<section class="panel">
-  <h3>Ringkasan Bulan Ini</h3>
-  <p class="muted">
-    Jumlah komitmen:
-    <strong class="gold" id="amount">RM 0.00</strong>
-  </p>
-  <p class="muted">
-    Jumlah yang selesai:
-    <strong class="gold" id="paid">RM 0.00</strong>
-  </p>
-  <p class="small">
-    Jumlah hanya dipaparkan di dashboard, bukan dalam senarai checklist.
-  </p>
-</section>
     <section class="panel">
-      <h3>AI Assistant — Demo</h3>
-      <p class="muted">Contoh: “Apa item yang belum selesai?”</p>
-      <input id="ask" placeholder="Tanya tentang checklist bulan ini">
-      <button id="askBtn">Tanya</button>
-      <p id="answer" class="gold"></p>
-      <p class="small">Ini pembantu demo setempat, belum disambungkan kepada AI API.</p>
+      <h3><span class="gold">Flow Assistant</span> — Pembantu Komitmen</h3>
+      <p class="muted">Tanya soalan tentang checklist dan rekod bulanan anda. Jawapan dijana daripada data Supabase anda — tiada API berbayar diperlukan.</p>
+      <label for="ask">Soalan</label>
+      <input id="ask" placeholder="Contoh: Apa yang masih belum selesai?">
+      <div class="actions">
+        <button id="askBtn">Tanya</button>
+        <button id="clearAnswerBtn" class="secondary" type="button">Padam jawapan</button>
+      </div>
+      <p id="answer" class="gold" aria-live="polite"></p>
+      <p class="small">Pembantu pintar berasaskan peraturan, bukan model AI generatif seperti ChatGPT. Ia hanya menjawab berdasarkan rekod yang boleh diakses dalam akaun anda.</p>
     </section>
   </section>
 </main>
@@ -665,23 +657,135 @@ $("nextBtn").addEventListener("click",async () => {
   await loadMonth();
 });
 
-$("askBtn").addEventListener("click",() => {
-  const question = $("ask").value.toLowerCase();
-  const pending = items.filter(item => !item.completed);
-  const done = items.filter(item => item.completed);
+function money(value) {
+  return "RM " + Number(value || 0).toLocaleString("en-MY", {
+    minimumFractionDigits:2, maximumFractionDigits:2
+  });
+}
 
-  if (question.includes("belum") || question.includes("pending")) {
-    $("answer").textContent = pending.length
-      ? "Belum selesai: " + pending.map(item => item.title).join(", ")
-      : "Semua item sudah selesai.";
-  } else if (question.includes("selesai")) {
-    $("answer").textContent = done.length
-      ? "Selesai: " + done.map(item => item.title).join(", ")
-      : "Belum ada item selesai.";
-  } else {
-    $("answer").textContent =
-      `Bulan ini ada ${items.length} item: ${done.length} selesai dan ${pending.length} belum selesai.`;
+function monthKeyFromOffset(offset) {
+  const date = new Date(monthDate.getFullYear(), monthDate.getMonth() + offset, 1);
+  return monthKey(date);
+}
+
+function monthNameFromKey(key) {
+  const [year, month] = key.split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString("ms-MY", {
+    month:"long", year:"numeric"
+  });
+}
+
+function summarizeRows(rows) {
+  const completed = rows.filter(row => row.completed);
+  const pending = rows.filter(row => !row.completed);
+  return {
+    total:rows.length,
+    completed:completed.length,
+    pending:pending.length,
+    amount:rows.reduce((sum,row) => sum + Number(row.amount || 0),0),
+    paid:completed.reduce((sum,row) => sum + Number(row.amount || 0),0),
+    completedRows:completed,
+    pendingRows:pending
+  };
+}
+
+async function fetchMonthForAssistant(key) {
+  if (key === monthKey(monthDate)) return items;
+  if (!navigator.onLine) {
+    throw new Error("Sambungkan internet untuk membaca rekod bulan lain.");
   }
+
+  const {data,error} = await db.from("monthly_items")
+    .select("id,title,category,amount,completed,due_date,month_key")
+    .eq("user_id",user.id)
+    .eq("month_key",key)
+    .order("created_at");
+
+  if (error) throw error;
+  return data || [];
+}
+
+function listTitles(rows) {
+  return rows.length ? rows.map(row => row.title).join(", ") : "Tiada";
+}
+
+async function answerAssistant() {
+  const rawQuestion = $("ask").value.trim();
+  const question = rawQuestion.toLowerCase();
+
+  if (!rawQuestion) {
+    $("answer").textContent = "Taip soalan dahulu. Contoh: Apa yang masih belum selesai?";
+    return;
+  }
+  if (!user) {
+    $("answer").textContent = "Sila log masuk dahulu.";
+    return;
+  }
+
+  $("askBtn").disabled = true;
+  $("answer").textContent = "Sedang menyemak rekod anda...";
+
+  try {
+    const currentKey = monthKey(monthDate);
+    const current = summarizeRows(items);
+    const prevKey = monthKeyFromOffset(-1);
+
+    if (/(banding|compare|beza|perbezaan).*(bulan lepas|bulan sebelumnya|previous month|last month)|(bulan lepas|bulan sebelumnya).*(banding|compare|beza|perbezaan)/.test(question)) {
+      const previousRows = await fetchMonthForAssistant(prevKey);
+      const previous = summarizeRows(previousRows);
+      const amountDiff = current.amount - previous.amount;
+      const itemDiff = current.total - previous.total;
+      $("answer").textContent =
+        `Perbandingan ${monthNameFromKey(currentKey)} dengan ${monthNameFromKey(prevKey)}:\n` +
+        `Jumlah komitmen: ${current.total} item berbanding ${previous.total} item (${itemDiff > 0 ? "+" : ""}${itemDiff}).\n` +
+        `Nilai komitmen: ${money(current.amount)} berbanding ${money(previous.amount)} (${amountDiff >= 0 ? "+" : "−"}${money(Math.abs(amountDiff))}).\n` +
+        `Selesai: ${current.completed} berbanding ${previous.completed}; belum selesai: ${current.pending} berbanding ${previous.pending}.`;
+    } else if (/(bulan lepas|bulan sebelumnya|previous month|last month)/.test(question)) {
+      const previousRows = await fetchMonthForAssistant(prevKey);
+      const summary = summarizeRows(previousRows);
+      $("answer").textContent =
+        `${monthNameFromKey(prevKey)}: ${summary.total} item; ${summary.completed} selesai; ` +
+        `${summary.pending} belum selesai. Jumlah komitmen ${money(summary.amount)} dan jumlah selesai ${money(summary.paid)}.`;
+    } else if (/(tarikh|due date|deadline|bila perlu|bila kena)/.test(question)) {
+      const rows = current.pending.filter(row => row.due_date);
+      $("answer").textContent = rows.length
+        ? "Tarikh akhir item belum selesai:\n" + rows.map(row => `${row.title}: ${row.due_date}`).join("\n")
+        : "Tiada tarikh akhir direkodkan untuk item yang belum selesai bulan ini.";
+    } else if (/(belum|pending|tertunggak|tak selesai|tidak selesai)/.test(question)) {
+      $("answer").textContent = current.pending.length
+        ? `Belum selesai (${current.pending.length}): ${listTitles(current.pendingRows)}`
+        : "Semua item bulan ini sudah ditandakan selesai.";
+    } else if (/(senarai|list|apa item|semua item)/.test(question)) {
+      $("answer").textContent = items.length
+        ? "Senarai item bulan ini:\n" + items.map(row => `${row.completed ? "✓" : "•"} ${row.title}`).join("\n")
+        : "Tiada item untuk bulan ini.";
+    } else if (/(jumlah|total|berapa|nilai|amount|ringkasan|summary|laporan)/.test(question)) {
+      $("answer").textContent =
+        `Ringkasan ${monthNameFromKey(currentKey)}:\n` +
+        `Jumlah item: ${current.total}\nSelesai: ${current.completed}\nBelum selesai: ${current.pending}\n` +
+        `Jumlah komitmen: ${money(current.amount)}\nJumlah item selesai: ${money(current.paid)}.`;
+    } else if (/(selesai|paid|complete)/.test(question)) {
+      $("answer").textContent = current.completedRows.length
+        ? `Item selesai (${current.completed}): ${listTitles(current.completedRows)}`
+        : "Belum ada item yang ditandakan selesai bulan ini.";
+    } else {
+      $("answer").textContent =
+        "Saya boleh bantu semak item belum selesai, item selesai, senarai komitmen, tarikh akhir, jumlah bulanan atau bandingkan dengan bulan lepas. Cuba tanya: “Bandingkan bulan ini dengan bulan lepas.”";
+    }
+  } catch (error) {
+    $("answer").textContent = "Tidak dapat membaca rekod: " + error.message;
+  } finally {
+    $("askBtn").disabled = false;
+  }
+}
+
+$("askBtn").addEventListener("click",answerAssistant);
+$("ask").addEventListener("keydown",event => {
+  if (event.key === "Enter") answerAssistant();
+});
+$("clearAnswerBtn").addEventListener("click",() => {
+  $("ask").value = "";
+  $("answer").textContent = "";
 });
 
 $("loginBtn").addEventListener("click",async () => {
