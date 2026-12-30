@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,6 +73,32 @@
     .modal-backdrop.open{display:block}.modal-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .modal-heading h3{margin:0}.modal-heading .eyebrow{margin-bottom:3px}
     #auth{max-width:500px;margin:10vh auto}
+
+    :root[data-theme="dark"]{--bg:#090b10;--paper:#151922;--ink:#f2eee5;--muted:#969ba8;--line:#2b303b;--accent:#c6a15b;--accent-soft:#30291d;--green:#9ac6a5;--shadow:0 18px 42px rgba(0,0,0,.34)}
+    :root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -20%,#222638 0%,#0b0d13 55%,#080a0f 100%)}
+    :root[data-theme="dark"] header,:root[data-theme="dark"] .bottom-nav{background:rgba(15,18,26,.9)}
+    :root[data-theme="dark"] .panel,:root[data-theme="dark"] .stat{background:linear-gradient(145deg,#1b202b,#121620);border-color:#303644;box-shadow:0 14px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045)}
+    :root[data-theme="dark"] .stat:nth-child(4),:root[data-theme="dark"] .stat:nth-child(5){background:linear-gradient(145deg,#28251f,#171922)}
+    :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] .calendar-day{background:#10141d;color:var(--ink);border-color:#303644}
+    :root[data-theme="dark"] button.secondary,:root[data-theme="dark"] .icon-button{background:#252b37;color:var(--ink);border:1px solid #343b49}
+    :root[data-theme="dark"] button.danger{background:#3a2528;color:#f0b7b1}
+    :root[data-theme="dark"] .status{background:#252b37;color:#aeb5c3;border:1px solid #343b49}
+    :root[data-theme="dark"] .status.online{background:#1d3028;color:#a8d8b7}
+    :root[data-theme="dark"] .status.offline{background:#392d1d;color:#e2c18b}
+    :root[data-theme="dark"] .calendar-day.has-item{background:#332b1e}
+    :root[data-theme="dark"] .more-sheet{background:#171c26;border-color:#343b49;box-shadow:0 22px 55px rgba(0,0,0,.55)}
+    :root[data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.68)}
+    :root[data-theme="dark"] .nav-btn.active{background:#30291d}
+    .date-time{font-size:12px;font-weight:650;letter-spacing:.25px;color:var(--muted);margin:0 0 12px}
+    .welcome-row{display:block}
+    .item-actions{display:flex;gap:6px}
+    .edit-btn{padding:8px 10px;font-size:12px;background:#eee7dc;color:var(--ink)}
+    :root[data-theme="dark"] .edit-btn{background:#2b303b;color:#ead7ae;border:1px solid #41495a}
+    .panel,.stat,.floating-add{transform:translateZ(0)}
+    .panel{transition:transform .2s ease,box-shadow .2s ease}
+    .panel:active{transform:translateY(1px)}
+    .floating-add{box-shadow:0 10px 25px rgba(198,161,91,.25),0 3px 0 rgba(92,67,28,.5);background:linear-gradient(145deg,#d6b873,#a9823f)}
+
     @media(max-width:600px){main{padding:17px 13px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat,.stat:nth-child(4),.stat:nth-child(5){grid-column:span 1;padding:12px}.stat strong{font-size:19px}.stat:nth-child(4){background:var(--paper)}.stat:nth-child(5){background:#ede5d9}.panel{padding:17px;border-radius:19px}.calendar-day{min-height:54px}.welcome-row{padding:8px 2px 18px}}
   </style>
 </head>
@@ -80,37 +106,37 @@
 <header>
   <div class="brand">FlowExpense <span>AI</span></div>
   <div class="topline">
-    <span id="connectionStatus" class="status">Memeriksa sambungan...</span>
+    <span id="connectionStatus" class="status">Checking connection...</span>
     <span id="userbar" class="small"></span>
   </div>
 </header>
 
 <main>
   <section id="auth" class="panel">
-    <h2>Selamat datang</h2>
-    <p class="muted">Log masuk atau cipta akaun untuk menyimpan checklist anda di cloud.</p>
+    <h2>Welcome</h2>
+    <p class="muted">Sign in or create an account to save your checklist to the cloud.</p>
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="email" placeholder="nama@email.com">
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="Password akaun FlowExpense">
     <div class="actions">
-      <button id="loginBtn">Log Masuk</button>
-      <button id="signupBtn" class="secondary">Daftar Akaun</button>
+      <button id="loginBtn">Sign In</button>
+      <button id="signupBtn" class="secondary">Create Account</button>
     </div>
     <div id="message"></div>
   </section>
 
   <section id="app">
     <div class="welcome-row">
-      <div><div class="eyebrow">PERSONAL COMMITMENT</div><h2 class="welcome-title">Ruang komitmen<br><span>anda.</span></h2><p class="welcome-copy">Urus bulan ini dengan lebih tenang.</p></div>
-      <button class="icon-button" id="logoutBtn" aria-label="Log keluar" title="Log keluar">↗</button>
+      <div><div class="eyebrow">PERSONAL COMMITMENT</div><h2 class="welcome-title">Your commitments<br><span>made simple.</span></h2><p class="welcome-copy">Stay on top of this month.</p></div>
+      <button class="icon-button" id="logoutBtn" aria-label="Log out" title="Log out">↗</button>
     </div>
     <section class="stats" id="dashboardStats">
-      <div class="stat"><span class="small">Jumlah item</span><strong id="total">0</strong></div>
-      <div class="stat"><span class="small">Selesai</span><strong id="completed">0</strong></div>
-      <div class="stat"><span class="small">Belum selesai</span><strong id="pending">0</strong></div>
-      <div class="stat"><span class="small">Jumlah (RM)</span><strong id="amount">RM 0.00</strong></div>
-      <div class="stat"><span class="small">Selesai (RM)</span><strong id="paid">RM 0.00</strong></div>
+      <div class="stat"><span class="small">Total items</span><strong id="total">0</strong></div>
+      <div class="stat"><span class="small">Completed</span><strong id="completed">0</strong></div>
+      <div class="stat"><span class="small">Pending</span><strong id="pending">0</strong></div>
+      <div class="stat"><span class="small">Total (RM)</span><strong id="amount">RM 0.00</strong></div>
+      <div class="stat"><span class="small">Paid (RM)</span><strong id="paid">RM 0.00</strong></div>
     </section>
 
     <section class="panel view-section active-view" id="checklistView">
@@ -129,7 +155,7 @@
     <section class="panel view-section" id="calendarView">
       <h3><span class="gold">Calendar</span> — Due Dates</h3>
       <div id="calendar"></div>
-      <p class="section-note">Tarikh yang mempunyai komitmen akan ditandakan. Tetapkan tarikh akhir semasa menambah item.</p>
+      <p class="section-note">Dates with commitments will be highlighted. Set a due date when adding an item.</p>
     </section>
 
     <section class="panel view-section" id="reportsView">
@@ -139,46 +165,61 @@
     </section>
 
     <section class="panel view-section" id="historyView">
-      <h3><span class="gold">History</span> — Rekod Bulanan</h3>
-      <p class="small">Enam bulan terkini yang mempunyai rekod dalam Supabase.</p>
-      <div id="history"><p class="muted">Sejarah akan dimuatkan selepas log masuk.</p></div>
+      <h3><span class="gold">History</span> — Monthly Records</h3>
+      <p class="small">The six most recent months with records in Supabase.</p>
+      <div id="history"><p class="muted">History will load after sign-in.</p></div>
     </section>
 
     <section class="panel modal-card" id="addPanel">
-      <div class="modal-heading"><div><div class="eyebrow">ITEM BAHARU</div><h3>Tambah Commitment</h3></div><button class="icon-button" id="closeAddBtn" type="button">×</button></div>
-      <label for="newTitle">Nama item</label>
-      <input id="newTitle" placeholder="Contoh: Bil elektrik TNB">
-      <label for="newCategory">Kategori</label>
+      <div class="modal-heading"><div><div class="eyebrow">NEW ITEM</div><h3>Add Commitment</h3></div><button class="icon-button" id="closeAddBtn" type="button">×</button></div>
+      <label for="newTitle">Item name</label>
+      <input id="newTitle" placeholder="Contoh: Bills elektrik TNB">
+      <label for="newCategory">Category</label>
       <select id="newCategory">
-        <option>Bil</option><option>Rumah</option><option>Keluarga</option>
-        <option>Pendidikan</option><option>Lain-lain</option>
+        <option>Bills</option><option>Home</option><option>Family</option>
+        <option>Education</option><option>Other</option>
       </select>
-      <label for="newAmount">Jumlah (RM) — pilihan, untuk dashboard sahaja</label>
+      <label for="newAmount">Total (RM) — optional, dashboard only</label>
       <input id="newAmount" type="number" min="0" step="0.01" placeholder="Contoh: 120">
-      <label for="newDueDate">Tarikh akhir komitmen</label>
+      <label for="newDueDate">Commitment due date</label>
       <input id="newDueDate" type="date">
-      <label><input id="recurring" type="checkbox" checked> Ulang setiap bulan</label>
-      <button id="addBtn">+ Tambah Item</button>
+      <label><input id="recurring" type="checkbox" checked> Repeat monthly</label>
+      <button id="addBtn">+ Add Item</button>
       <div id="addMessage" class="small"></div>
+    </section>
+
+    <section class="panel modal-card" id="editPanel">
+      <div class="modal-heading"><div><div class="eyebrow">EDIT COMMITMENT</div><h3>Edit Commitment</h3></div><button class="icon-button" id="closeEditBtn" type="button" aria-label="Close">×</button></div>
+      <label for="editTitle">Item name</label><input id="editTitle">
+      <label for="editCategory">Category</label><select id="editCategory"><option>Bills</option><option>Home</option><option>Family</option><option>Education</option><option>Other</option></select>
+      <label for="editAmount">Amount (RM) — optional</label><input id="editAmount" type="number" min="0" step="0.01">
+      <label for="editDueDate">Due date</label><input id="editDueDate" type="date">
+      <button id="saveEditBtn">Save Changes</button><div id="editMessage" class="small"></div>
     </section>
 
     <section class="panel view-section" id="assistantView">
       <h3><span class="gold">Flow Assistant</span> — Pembantu Komitmen</h3>
-      <p class="muted">Tanya soalan tentang checklist dan rekod bulanan anda. Jawapan dijana daripada data Supabase anda — tiada API berbayar diperlukan.</p>
-      <label for="ask">Soalan</label>
-      <input id="ask" placeholder="Contoh: Apa yang masih belum selesai?">
+      <p class="muted">Ask questions about your checklist and monthly records. Answers are generated from your Supabase data — no paid API required.</p>
+      <label for="ask">Question</label>
+      <input id="ask" placeholder="Example: What is still pending?">
       <div class="actions">
-        <button id="askBtn">Tanya</button>
-        <button id="clearAnswerBtn" class="secondary" type="button">Padam jawapan</button>
+        <button id="askBtn">Ask</button>
+        <button id="clearAnswerBtn" class="secondary" type="button">Clear answer</button>
       </div>
       <div class="actions assistant-prompts">
-        <button class="secondary prompt-btn" data-prompt="Apa komitmen yang hampir tarikh akhir?">Hampir tarikh akhir</button>
-        <button class="secondary prompt-btn" data-prompt="Ada bayaran tertunggak?">Tertunggak</button>
-        <button class="secondary prompt-btn" data-prompt="Pecahkan jumlah ikut kategori">Ikut kategori</button>
-        <button class="secondary prompt-btn" data-prompt="Tunjukkan trend tiga bulan">Trend 3 bulan</button>
+        <button class="secondary prompt-btn" data-prompt="Which commitments are due soon?">Due soon</button>
+        <button class="secondary prompt-btn" data-prompt="Are any payments overdue?">Overdue</button>
+        <button class="secondary prompt-btn" data-prompt="Break down totals by category">By category</button>
+        <button class="secondary prompt-btn" data-prompt="Show the three-month trend">3-month trend</button>
       </div>
       <p id="answer" class="gold" aria-live="polite"></p>
-      <p class="small">Pembantu analisis setempat: membaca rekod Supabase anda untuk mengesan tarikh hampir tiba, item lewat, pecahan kategori dan trend. Ia bukan model AI generatif seperti ChatGPT.</p>
+      <p class="small">Local analysis assistant: reads your Supabase records to identify upcoming due dates, overdue items, category breakdowns and trends. It is not a generative AI model like ChatGPT.</p>
+    </section>
+    <section class="panel view-section" id="settingsView">
+      <h3><span class="gold">Settings</span></h3><p class="muted">Personalize your FlowExpense experience.</p>
+      <label for="themeSelect">Appearance</label><select id="themeSelect"><option value="dark">Premium Dark</option><option value="light">Light</option><option value="system">System Default</option></select>
+      <p class="section-note">Graphite surfaces, champagne-gold accents and subtle depth effects.</p>
+      <button id="settingsLogoutBtn" class="danger">Log Out</button>
     </section>
     <nav class="bottom-nav" aria-label="Navigasi utama">
       <button class="nav-btn active" data-view="checklistView"><span class="nav-symbol">⌂</span><span>Home</span></button>
@@ -187,11 +228,11 @@
       <button class="nav-btn" data-view="moreMenu"><span class="nav-symbol">•••</span><span>More</span></button>
     </nav>
     <div class="more-sheet" id="moreMenu">
-      <button class="more-link" data-view="historyView"><span>◫</span> Rekod bulanan <b>›</b></button>
+      <button class="more-link" data-view="historyView"><span>◫</span> Monthly records <b>›</b></button>
       <button class="more-link" data-view="assistantView"><span>✧</span> Flow Assistant <b>›</b></button>
-      <button class="more-link" id="moreCloseBtn">Tutup <b>×</b></button>
+      <button class="more-link" id="moreCloseBtn">Close <b>×</b></button>
     </div>
-    <button class="floating-add" id="openAddBtn" aria-label="Tambah komitmen">＋</button>
+    <button class="floating-add" id="openAddBtn" aria-label="Add commitment">＋</button>
   </section>
 </main>
 <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -211,18 +252,18 @@ if (!window.supabase || !window.supabase.createClient) {
       document.head.appendChild(fallback);
     });
   } catch (error) {
-    document.getElementById("connectionStatus").textContent = "Sambungan aplikasi gagal";
+    document.getElementById("connectionStatus").textContent = "App connection failed";
     document.getElementById("connectionStatus").className = "status offline";
     document.getElementById("auth").style.display = "block";
-    document.getElementById("message").textContent = "Pustaka sambungan gagal dimuatkan. Semak internet dan refresh semula.";
+    document.getElementById("message").textContent = "The connection library could not be loaded. Check your internet and refresh.";
     return;
   }
 }
 if (!window.supabase || !window.supabase.createClient) {
-  document.getElementById("connectionStatus").textContent = "Sambungan aplikasi gagal";
+  document.getElementById("connectionStatus").textContent = "App connection failed";
   document.getElementById("connectionStatus").className = "status offline";
   document.getElementById("auth").style.display = "block";
-  document.getElementById("message").textContent = "Pustaka sambungan gagal dimuatkan. Semak internet dan refresh semula.";
+  document.getElementById("message").textContent = "The connection library could not be loaded. Check your internet and refresh.";
   return;
 }
 
@@ -242,7 +283,7 @@ const monthKey = d =>
   `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
 
 const monthLabel = d =>
-  d.toLocaleDateString("ms-MY",{month:"long",year:"numeric"});
+  d.toLocaleDateString("en-MY",{month:"long",year:"numeric"});
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -256,6 +297,14 @@ function makeId() {
         return (c==="x"?r:(r&0x3|0x8)).toString(16);
       });
 }
+
+function updateDateTime() {
+  const now = new Date();
+  const date = now.toLocaleDateString("en-MY", {weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const time = now.toLocaleTimeString("en-MY", {hour:"2-digit",minute:"2-digit",hour12:true});
+  $("dateTime").textContent = `${date} · ${time}`;
+}
+updateDateTime(); setInterval(updateDateTime,30000);
 
 function cacheKey() {
   return `flowexpense_cache_${user.id}_${monthKey(monthDate)}`;
@@ -288,10 +337,19 @@ function addToQueue(task) {
 function showMessage(message) {
   $("message").textContent = message;
 }
+function applyTheme(mode) {
+  const dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  localStorage.setItem("flowexpense_theme",mode);
+  const selector = $("themeSelect"); if (selector) selector.value = mode;
+}
+const initialTheme = localStorage.getItem("flowexpense_theme") || "dark";
+applyTheme(initialTheme);
+
 function showApp(isLoggedIn) {
   $("auth").style.display = isLoggedIn ? "none" : "block";
   $("app").style.display = isLoggedIn ? "block" : "none";
-  $("userbar").textContent = isLoggedIn && user ? user.email : "";
+  $("userbar").textContent = "";
   if (isLoggedIn) showView("checklistView");
 }
 function updateConnectionStatus() {
@@ -322,7 +380,7 @@ async function loadMonth() {
     render();
     $("empty").textContent = items.length
       ? "Offline mode — perubahan akan diselaraskan apabila internet kembali."
-      : "Tiada cache untuk bulan ini. Sambungkan internet untuk memuatkan rekod.";
+      : "No cached records for this month. Connect to the internet to load records.";
     return;
   }
 
@@ -358,7 +416,7 @@ async function loadMonth() {
         template_id: template.id,
         month_key: key,
         title: template.title,
-        category: template.category || "Lain-lain",
+        category: template.category || "Other",
         amount: Number(template.amount || 0),
         due_date: dueDateForMonth(template.due_day, key),
         completed: false
@@ -393,17 +451,17 @@ function render() {
   const paid = done.reduce((sum,item) => sum + Number(item.amount || 0), 0);
   $("amount").textContent = `RM ${total.toFixed(2)}`;
   $("paid").textContent = `RM ${paid.toFixed(2)}`;
-  $("empty").textContent = items.length ? "" : "Tiada item untuk bulan ini.";
+  $("empty").textContent = items.length ? "" : "No items for this month.";
 
   $("list").innerHTML = items.map(item => `
     <div class="item">
-      <input type="checkbox" data-check="${esc(item.id)}" ${item.completed ? "checked" : ""} aria-label="Tandakan selesai">
+      <input type="checkbox" data-check="${esc(item.id)}" ${item.completed ? "checked" : ""} aria-label="Mark as completed">
       <div class="item-name ${item.completed ? "done" : ""}">
         ${esc(item.title)}
-        <div class="small">${esc(item.category || "Lain-lain")}</div>
-        <div class="small">${item.due_date ? "Tarikh akhir: " + esc(item.due_date) : "Tiada tarikh akhir"}</div>
+        <div class="small">${esc(({"Bil":"Bills","Rumah":"Home","Keluarga":"Family","Pendidikan":"Education","Lain-lain":"Other"}[item.category] || item.category || "Other"))}</div>
+        <div class="small">${item.due_date ? "Due: " + esc(item.due_date) : "No due date"}</div>
       </div>
-      <button class="danger" data-delete="${esc(item.id)}" aria-label="Padam item">×</button>
+      <div class="item-actions"><button class="edit-btn" data-edit="${esc(item.id)}" aria-label="Edit item">Edit</button><button class="danger" data-delete="${esc(item.id)}" aria-label="Delete item">×</button></div>
     </div>
   `).join("");
 
@@ -418,7 +476,7 @@ function renderCalendar() {
   const firstDay = new Date(year, month, 1).getDay();
   const numberOfDays = new Date(year, month + 1, 0).getDate();
   const today = new Date();
-  const dayNames = ["Aha","Isn","Sel","Rab","Kha","Jum","Sab"];
+  const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
   let html = '<div class="calendar-head">';
   dayNames.forEach(name => html += `<div>${name}</div>`);
@@ -450,22 +508,22 @@ function renderReport() {
   const paid = done.reduce((sum,item) => sum + Number(item.amount || 0), 0);
 
   $("report").innerHTML = `
-    <div class="report-row"><span>Jumlah komitmen</span><b>${items.length}</b></div>
-    <div class="report-row"><span>Selesai</span><b>${done.length}</b></div>
-    <div class="report-row"><span>Belum selesai</span><b>${pending.length}</b></div>
-    <div class="report-row"><span>Jumlah keseluruhan</span><b>RM ${total.toFixed(2)}</b></div>
-    <div class="report-row"><span>Jumlah selesai</span><b>RM ${paid.toFixed(2)}</b></div>
+    <div class="report-row"><span>Total commitments</span><b>${items.length}</b></div>
+    <div class="report-row"><span>Completed</span><b>${done.length}</b></div>
+    <div class="report-row"><span>Pending</span><b>${pending.length}</b></div>
+    <div class="report-row"><span>Total amount</span><b>RM ${total.toFixed(2)}</b></div>
+    <div class="report-row"><span>Paid amount</span><b>RM ${paid.toFixed(2)}</b></div>
   `;
 }
 
 async function loadHistory() {
   const container = $("history");
   if (!navigator.onLine) {
-    container.innerHTML = '<p class="muted">Sejarah cloud memerlukan sambungan internet.</p>';
+    container.innerHTML = '<p class="muted">Cloud history requires an internet connection.</p>';
     return;
   }
 
-  container.innerHTML = '<p class="muted">Memuatkan sejarah...</p>';
+  container.innerHTML = '<p class="muted">Loading history...</p>';
 
   try {
     const { data, error } = await db.from("monthly_items")
@@ -497,14 +555,14 @@ async function loadHistory() {
 
     const months = Object.keys(grouped).sort().reverse().slice(0,6);
     if (!months.length) {
-      container.innerHTML = '<p class="muted">Belum ada rekod sejarah.</p>';
+      container.innerHTML = '<p class="muted">No history records yet.</p>';
       return;
     }
 
     container.innerHTML = months.map(key => {
       const group = grouped[key];
       const [year, month] = key.split("-").map(Number);
-      const label = new Date(year, month-1, 1).toLocaleDateString("ms-MY", {
+      const label = new Date(year, month-1, 1).toLocaleDateString("en-MY", {
         month:"long", year:"numeric"
       });
 
@@ -522,18 +580,18 @@ async function loadHistory() {
       `;
     }).join("");
   } catch (error) {
-    container.innerHTML = `<p class="muted">Gagal memuatkan sejarah: ${esc(error.message)}</p>`;
+    container.innerHTML = `<p class="muted">Could not load history: ${esc(error.message)}</p>`;
   }
 }
 
 function exportCSV() {
   const rows = [
-    ["Item","Kategori","Tarikh Akhir","Status","Jumlah RM"],
+    ["Item","Category","Due Date","Status","Amount RM"],
     ...items.map(item => [
       item.title,
       item.category || "",
       item.due_date || "",
-      item.completed ? "Selesai" : "Belum selesai",
+      item.completed ? "Completed" : "Pending",
       Number(item.amount || 0).toFixed(2)
     ])
   ];
@@ -556,7 +614,7 @@ function exportCSV() {
 async function addItem() {
   const title = $("newTitle").value.trim();
   if (!title) {
-    $("addMessage").textContent = "Masukkan nama item dahulu.";
+    $("addMessage").textContent = "Please enter an item name first.";
     return;
   }
 
@@ -617,10 +675,10 @@ async function addItem() {
     $("newAmount").value = "";
     $("newDueDate").value = "";
     $("addMessage").textContent = navigator.onLine
-      ? "Item berjaya disimpan."
-      : "Disimpan dalam telefon. Akan sync apabila internet kembali.";
+      ? "Item saved successfully."
+      : "Saved on this device. It will sync when you are back online.";
   } catch (error) {
-    $("addMessage").textContent = "Ralat: " + error.message;
+    $("addMessage").textContent = "Error: " + error.message;
   } finally {
     $("addBtn").disabled = false;
   }
@@ -692,7 +750,7 @@ $("list").addEventListener("change", async event => {
     const result = await db.from("monthly_items").upsert(item);
     if (result.error) {
       addToQueue({action:"upsert",table:"monthly_items",row:item});
-      $("empty").textContent = "Perubahan disimpan sementara; sync akan dicuba semula.";
+      $("empty").textContent = "Changes saved temporarily; sync will be retried.";
     }
   } else {
     addToQueue({action:"upsert",table:"monthly_items",row:item});
@@ -709,8 +767,8 @@ $("list").addEventListener("click", async event => {
 
   const isRecurring = Boolean(item.template_id);
   const confirmText = isRecurring
-    ? `Padam "${item.title}" daripada SEMUA bulan dan hentikan pengulangan bulanan? Rekod item ini dalam bulan-bulan lain juga akan dipadam.`
-    : `Padam "${item.title}" daripada bulan ini sahaja?`;
+    ? `Delete "${item.title}" from ALL months and stop its monthly recurrence? Its records in other months will also be deleted.`
+    : `Delete "${item.title}" from this month only?`;
 
   if (!confirm(confirmText)) return;
 
@@ -730,9 +788,9 @@ $("list").addEventListener("click", async event => {
       }
       if (result.error) {
         addToQueue({action:"deleteRecurring",templateId});
-        $("empty").textContent = "Permintaan padam disimpan untuk sync semula. Semak sambungan internet.";
+        $("empty").textContent = "Delete request queued for sync. Check your internet connection.";
       } else {
-        $("empty").textContent = "Item dan pengulangan bulanannya telah dipadam daripada semua bulan.";
+        $("empty").textContent = "The item and its monthly recurrence have been deleted from all months.";
       }
     } else {
       addToQueue({action:"deleteRecurring",templateId});
@@ -752,6 +810,33 @@ $("list").addEventListener("click", async event => {
     }
   }
 });
+
+
+let editingItemId = null;
+function openEditModal(item) {
+  editingItemId=item.id; $("editTitle").value=item.title||""; $("editCategory").value=({"Bil":"Bills","Rumah":"Home","Keluarga":"Family","Pendidikan":"Education","Lain-lain":"Other"}[item.category]||item.category||"Other"); $("editAmount").value=item.amount??""; $("editDueDate").value=item.due_date||"";
+  $("editMessage").textContent=item.template_id?"Changes apply to all months. Paid / Pending status stays unchanged.":"Changes apply to this item only.";
+  $("editPanel").classList.add("open"); $("modalBackdrop").classList.add("open");
+}
+function closeEditModal(){ $("editPanel").classList.remove("open"); $("modalBackdrop").classList.remove("open"); editingItemId=null; }
+$("list").addEventListener("click",event=>{const b=event.target.closest("[data-edit]");if(!b)return;const item=items.find(x=>x.id===b.dataset.edit);if(item)openEditModal(item);});
+$("closeEditBtn").addEventListener("click",closeEditModal);
+async function saveEditedCommitment(){
+ const original=items.find(x=>x.id===editingItemId);if(!original)return;const title=$("editTitle").value.trim();if(!title){$("editMessage").textContent="Please enter an item name.";return;}
+ const category=$("editCategory").value,amount=Math.max(0,Number($("editAmount").value)||0),dueDate=$("editDueDate").value||null,dueDay=dueDate?Number(dueDate.split("-")[2]):null;
+ if(!navigator.onLine){$("editMessage").textContent="Connect to the internet before editing. Your cloud records have not been changed.";return;}
+ const btn=$("saveEditBtn");btn.disabled=true;
+ try{
+  if(original.template_id){
+   const tr=await db.from("recurring_templates").update({title,category,amount,due_day:dueDay}).eq("id",original.template_id).eq("user_id",user.id);if(tr.error)throw tr.error;
+   const {data:rows,error}=await db.from("monthly_items").select("id,month_key").eq("template_id",original.template_id).eq("user_id",user.id);if(error)throw error;
+   for(const row of rows||[]){const result=await db.from("monthly_items").update({title,category,amount,due_date:dueDay?dueDateForMonth(dueDay,row.month_key):null}).eq("id",row.id).eq("user_id",user.id);if(result.error)throw result.error;}
+   items=items.map(row=>row.template_id===original.template_id?{...row,title,category,amount,due_date:dueDay?dueDateForMonth(dueDay,row.month_key):null}:row);
+  }else{const result=await db.from("monthly_items").update({title,category,amount,due_date:dueDate}).eq("id",original.id).eq("user_id",user.id);if(result.error)throw result.error;items=items.map(row=>row.id===original.id?{...row,title,category,amount,due_date:dueDate}:row);}
+  saveLocal();render();closeEditModal();alert(original.template_id ? "Commitment updated successfully for all months." : "Commitment updated successfully.");
+ }catch(error){$("editMessage").textContent="Could not save changes: "+error.message;}finally{btn.disabled=false;}
+}
+$("saveEditBtn").addEventListener("click",saveEditedCommitment);
 
 $("addBtn").addEventListener("click",addItem);
 $("exportBtn").addEventListener("click",exportCSV);
@@ -781,7 +866,7 @@ function monthKeyFromOffset(offset) {
 
 function monthNameFromKey(key) {
   const [year, month] = key.split("-").map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString("ms-MY", {
+  return new Date(year, month - 1, 1).toLocaleDateString("en-MY", {
     month:"long", year:"numeric"
   });
 }
@@ -803,7 +888,7 @@ function summarizeRows(rows) {
 async function fetchMonthForAssistant(key) {
   if (key === monthKey(monthDate)) return items;
   if (!navigator.onLine) {
-    throw new Error("Sambungkan internet untuk membaca rekod bulan lain.");
+    throw new Error("Connect to the internet to read another month.");
   }
 
   const {data,error} = await db.from("monthly_items")
@@ -836,7 +921,7 @@ function daysBetween(dateText, todayText = localDateOnly()) {
 function categoryBreakdown(rows) {
   const grouped = {};
   rows.forEach(row => {
-    const category = row.category || "Lain-lain";
+    const category = row.category || "Other";
     if (!grouped[category]) grouped[category] = {count:0, amount:0, pending:0};
     grouped[category].count++;
     grouped[category].amount += Number(row.amount || 0);
@@ -848,127 +933,48 @@ function categoryBreakdown(rows) {
 async function answerAssistant() {
   const rawQuestion = $("ask").value.trim();
   const question = rawQuestion.toLowerCase();
-
-  if (!rawQuestion) {
-    $("answer").textContent = "Taip soalan dahulu. Contoh: Apa komitmen yang hampir tarikh akhir?";
-    return;
-  }
-  if (!user) {
-    $("answer").textContent = "Sila log masuk dahulu.";
-    return;
-  }
-
+  if (!rawQuestion) { $("answer").textContent = "Enter a question first. Example: Which commitments are due soon?"; return; }
+  if (!user) { $("answer").textContent = "Please sign in first."; return; }
   $("askBtn").disabled = true;
-  $("answer").textContent = "Sedang menganalisis rekod anda...";
-
+  $("answer").textContent = "Analyzing your records...";
   try {
-    const currentKey = monthKey(monthDate);
-    const current = summarizeRows(items);
-    const prevKey = monthKeyFromOffset(-1);
-    const today = localDateOnly();
-
-    const wantsCompare = /(banding|compare|beza|perbezaan).*(bulan lepas|bulan sebelumnya|previous month|last month)|(bulan lepas|bulan sebelumnya).*(banding|compare|beza|perbezaan)/.test(question);
-    const wantsTrend = /(trend|corak|tiga bulan|3 bulan|three months)/.test(question);
-    const wantsOverdue = /(tertunggak|lewat|terlepas|overdue)/.test(question);
-    const wantsSoon = /(hampir|akan tiba|akan datang|terdekat|segera|soon)/.test(question) && /(tarikh|deadline|bayar|komitmen|due)/.test(question);
-    const wantsCategory = /(kategori|pecahan|pecahkan|ikut jenis)/.test(question);
-
+    const currentKey = monthKey(monthDate), current = summarizeRows(items), prevKey = monthKeyFromOffset(-1), today = localDateOnly();
+    const wantsTrend = /(trend|three months|3 months)/.test(question);
+    const wantsCompare = /(compare|comparison|versus|vs).*(last month|previous month)|(last month|previous month).*(compare|comparison|versus|vs)/.test(question);
+    const wantsOverdue = /(overdue|late|past due)/.test(question);
+    const wantsSoon = /(due soon|upcoming|next 7 days|approaching deadline)/.test(question);
+    const wantsCategory = /(category|categories|breakdown by type)/.test(question);
     if (wantsTrend) {
-      const keys = [-2,-1,0].map(monthKeyFromOffset);
-      const records = await Promise.all(keys.map(fetchMonthForAssistant));
-      const summaries = records.map((rows,index) => ({key:keys[index], ...summarizeRows(rows)}));
-      $("answer").textContent = "Trend tiga bulan:\n" + summaries.map(s =>
-        `${monthNameFromKey(s.key)}: ${s.total} item, ${s.completed} selesai, ${s.pending} belum selesai, jumlah ${money(s.amount)}`
-      ).join("\n") + "\n\nNota: bulan tanpa rekod dipaparkan sebagai sifar.";
+      const keys=[-2,-1,0].map(monthKeyFromOffset), records=await Promise.all(keys.map(fetchMonthForAssistant));
+      const summaries=records.map((rows,index)=>({key:keys[index],...summarizeRows(rows)}));
+      $("answer").textContent="Three-month trend:\n"+summaries.map(x=>`${monthNameFromKey(x.key)}: ${x.total} items, ${x.completed} completed, ${x.pending} pending, total ${money(x.amount)}`).join("\n")+"\n\nMonths without records are shown as zero.";
     } else if (wantsCompare) {
-      const previousRows = await fetchMonthForAssistant(prevKey);
-      const previous = summarizeRows(previousRows);
-      const amountDiff = current.amount - previous.amount;
-      const itemDiff = current.total - previous.total;
-      const amountText = `${amountDiff > 0 ? "+" : amountDiff < 0 ? "−" : ""}${money(Math.abs(amountDiff))}`;
-      $("answer").textContent =
-        `Perbandingan ${monthNameFromKey(currentKey)} dengan ${monthNameFromKey(prevKey)}:\n` +
-        `Jumlah komitmen: ${current.total} item berbanding ${previous.total} item (${itemDiff > 0 ? "+" : ""}${itemDiff}).\n` +
-        `Nilai komitmen: ${money(current.amount)} berbanding ${money(previous.amount)} (${amountText}).\n` +
-        `Selesai: ${current.completed} berbanding ${previous.completed}; belum selesai: ${current.pending} berbanding ${previous.pending}.`;
+      const previous=summarizeRows(await fetchMonthForAssistant(prevKey));
+      const diff=current.amount-previous.amount;
+      $("answer").textContent=`Comparison: ${monthNameFromKey(currentKey)} vs. ${monthNameFromKey(prevKey)}\nTotal commitments: ${current.total} vs. ${previous.total}.\nCommitment value: ${money(current.amount)} vs. ${money(previous.amount)} (${diff>0?"+":""}${money(diff)}).\nCompleted: ${current.completed} vs. ${previous.completed}; pending: ${current.pending} vs. ${previous.pending}.`;
     } else if (wantsOverdue || wantsSoon) {
-      const dueRows = current.pendingRows.filter(row => row.due_date);
-      const selected = dueRows.filter(row => {
-        const delta = daysBetween(row.due_date, today);
-        return wantsOverdue ? delta < 0 : delta >= 0 && delta <= 7;
-      }).sort((a,b) => a.due_date.localeCompare(b.due_date));
-
-      $("answer").textContent = selected.length
-        ? (wantsOverdue ? "Item yang sudah lewat:\n" : "Item yang hampir tarikh akhir (7 hari):\n") +
-          selected.map(row => {
-            const delta = daysBetween(row.due_date, today);
-            const timing = delta < 0 ? `${Math.abs(delta)} hari lewat` : delta === 0 ? "hari ini" : `dalam ${delta} hari`;
-            return `• ${row.title} — ${row.due_date} (${timing})`;
-          }).join("\n")
-        : (wantsOverdue
-          ? "Tiada item belum selesai yang mempunyai tarikh akhir sebelum hari ini."
-          : "Tiada item belum selesai dengan tarikh akhir dalam 7 hari akan datang.");
+      const selected=current.pendingRows.filter(row=>row.due_date).filter(row=>{const delta=daysBetween(row.due_date,today);return wantsOverdue?delta<0:delta>=0&&delta<=7;}).sort((a,b)=>a.due_date.localeCompare(b.due_date));
+      $("answer").textContent=selected.length?(wantsOverdue?"Overdue items:\n":"Items due soon (within 7 days):\n")+selected.map(row=>{const delta=daysBetween(row.due_date,today);return `• ${row.title} — ${row.due_date} (${delta<0?`${Math.abs(delta)} days overdue`:delta===0?"today":`in ${delta} days`})`;}).join("\n"):(wantsOverdue?"No pending items have a due date before today.":"No pending items are due within the next 7 days.");
     } else if (wantsCategory) {
-      const groups = categoryBreakdown(items);
-      $("answer").textContent = groups.length
-        ? "Pecahan komitmen ikut kategori:\n" + groups.map(([name,data]) =>
-            `• ${name}: ${data.count} item, ${money(data.amount)}, ${data.pending} belum selesai`
-          ).join("\n")
-        : "Belum ada rekod untuk dianalisis.";
-    } else if (/(cadang|nasihat|apa perlu|apa patut|tindakan|recommend)/.test(question)) {
-      const overdue = current.pendingRows.filter(row => row.due_date && daysBetween(row.due_date) < 0);
-      const soon = current.pendingRows.filter(row => row.due_date && daysBetween(row.due_date) >= 0 && daysBetween(row.due_date) <= 7);
-      const suggestions = [];
-      if (overdue.length) suggestions.push(`Semak dahulu ${overdue.length} item yang sudah melepasi tarikh akhir: ${listTitles(overdue)}.`);
-      if (soon.length) suggestions.push(`${soon.length} item akan sampai tarikh akhir dalam 7 hari: ${listTitles(soon)}.`);
-      if (current.pendingRows.length && !overdue.length && !soon.length) suggestions.push(`Semak status ${current.pending} item yang masih belum selesai.`);
-      if (!current.pendingRows.length) suggestions.push("Semua item bulan ini ditandakan selesai. Semak semula tarikh dan amaun jika ada perubahan.");
-      $("answer").textContent = "Cadangan berdasarkan rekod:\n" + suggestions.map((s,i) => `${i+1}. ${s}`).join("\n") +
-        "\n\nIni peringatan berdasarkan checklist, bukan nasihat kewangan.";
-    } else if (/(bulan lepas|bulan sebelumnya|previous month|last month)/.test(question)) {
-      const previousRows = await fetchMonthForAssistant(prevKey);
-      const summary = summarizeRows(previousRows);
-      $("answer").textContent =
-        `${monthNameFromKey(prevKey)}: ${summary.total} item; ${summary.completed} selesai; ` +
-        `${summary.pending} belum selesai. Jumlah komitmen ${money(summary.amount)} dan jumlah selesai ${money(summary.paid)}.`;
-    } else if (/(tarikh|due date|deadline|bila perlu|bila kena)/.test(question)) {
-      const rows = current.pendingRows.filter(row => row.due_date);
-      $("answer").textContent = rows.length
-        ? "Tarikh akhir item belum selesai:\n" + rows.map(row => `${row.title}: ${row.due_date}`).join("\n")
-        : "Tiada tarikh akhir direkodkan untuk item yang belum selesai bulan ini.";
-    } else if (/(belum|pending|tertunggak|tak selesai|tidak selesai)/.test(question)) {
-      $("answer").textContent = current.pending
-        ? `Belum selesai (${current.pending}): ${listTitles(current.pendingRows)}`
-        : "Semua item bulan ini sudah ditandakan selesai.";
-    } else if (/(senarai|list|apa item|semua item)/.test(question)) {
-      $("answer").textContent = items.length
-        ? "Senarai item bulan ini:\n" + items.map(row => `${row.completed ? "✓" : "•"} ${row.title}`).join("\n")
-        : "Tiada item untuk bulan ini.";
-    } else if (/(jumlah|total|berapa|nilai|amount|ringkasan|summary|laporan)/.test(question)) {
-      const rate = current.total ? Math.round(current.completed/current.total*100) : 0;
-      $("answer").textContent =
-        `Ringkasan ${monthNameFromKey(currentKey)}:\n` +
-        `Jumlah item: ${current.total}\nSelesai: ${current.completed}\nBelum selesai: ${current.pending}\n` +
-        `Kemajuan: ${rate}%\nJumlah komitmen: ${money(current.amount)}\nJumlah item selesai: ${money(current.paid)}.`;
-    } else if (/(selesai|paid|complete)/.test(question)) {
-      $("answer").textContent = current.completedRows.length
-        ? `Item selesai (${current.completed}): ${listTitles(current.completedRows)}`
-        : "Belum ada item yang ditandakan selesai bulan ini.";
+      const groups=categoryBreakdown(items);
+      $("answer").textContent=groups.length?"Commitment breakdown by category:\n"+groups.map(([name,data])=>`• ${name}: ${data.count} items, ${money(data.amount)}, ${data.pending} pending`).join("\n"):"There are no records to analyze yet.";
+    } else if (/(due date|deadline|when.*due)/.test(question)) {
+      const rows=current.pendingRows.filter(row=>row.due_date);
+      $("answer").textContent=rows.length?"Due dates for pending items:\n"+rows.map(row=>`${row.title}: ${row.due_date}`).join("\n"):"No due dates are recorded for pending items this month.";
+    } else if (/(pending|unpaid|not complete|not completed)/.test(question)) {
+      $("answer").textContent=current.pending?`Pending (${current.pending}): ${listTitles(current.pendingRows)}`:"All items this month are marked complete.";
+    } else if (/(list|show.*items|all items)/.test(question)) {
+      $("answer").textContent=items.length?"This month’s items:\n"+items.map(row=>`${row.completed?"✓":"•"} ${row.title}`).join("\n"):"No items for this month.";
+    } else if (/(total|amount|summary|report|how many)/.test(question)) {
+      const rate=current.total?Math.round(current.completed/current.total*100):0;
+      $("answer").textContent=`Summary for ${monthNameFromKey(currentKey)}:\nTotal items: ${current.total}\nCompleted: ${current.completed}\nPending: ${current.pending}\nProgress: ${rate}%\nCommitment total: ${money(current.amount)}\nPaid total: ${money(current.paid)}.`;
+    } else if (/(completed|paid|done)/.test(question)) {
+      $("answer").textContent=current.completedRows.length?`Completed items (${current.completed}): ${listTitles(current.completedRows)}`:"No items have been marked complete this month.";
     } else {
-      $("answer").textContent =
-        "Saya boleh bantu analisis checklist anda. Cuba tanya:\n" +
-        "• Apa yang masih belum selesai?\n" +
-        "• Ada bayaran tertunggak atau hampir tarikh akhir?\n" +
-        "• Pecahkan jumlah ikut kategori.\n" +
-        "• Tunjukkan trend tiga bulan.\n" +
-        "• Bandingkan bulan ini dengan bulan lepas.\n" +
-        "• Apa tindakan yang perlu saya semak?";
+      $("answer").textContent="I can help analyze your checklist. Try asking:\n• What is still pending?\n• Are any payments overdue or due soon?\n• Break down totals by category.\n• Show the three-month trend.\n• Compare this month with last month.\n• Show the due dates.";
     }
-  } catch (error) {
-    $("answer").textContent = "Tidak dapat membaca rekod: " + error.message;
-  } finally {
-    $("askBtn").disabled = false;
-  }
+  } catch(error) { $("answer").textContent="Could not read records: "+error.message; }
+  finally { $("askBtn").disabled=false; }
 }
 $("askBtn").addEventListener("click",answerAssistant);
 document.querySelectorAll(".prompt-btn").forEach(button => {
@@ -1003,15 +1009,17 @@ $("signupBtn").addEventListener("click",async () => {
   });
   if (error) showMessage(error.message);
   else if (data.session) await start(data.user);
-  else showMessage("Pendaftaran berjaya. Semak email untuk pengesahan, kemudian log masuk.");
+  else showMessage("Account created. Check your email for confirmation, then sign in.");
 });
 
-$("logoutBtn").addEventListener("click",async () => {
+async function logoutFlow() {
   await db.auth.signOut();
   user = null;
   items = [];
   showApp(false);
-});
+}
+$("settingsLogoutBtn").addEventListener("click",logoutFlow);
+$("themeSelect").addEventListener("change",event => applyTheme(event.target.value));
 
 async function start(currentUser) {
   user = currentUser;
@@ -1024,7 +1032,7 @@ async function start(currentUser) {
     await loadHistory();
   } catch (error) {
     console.error(error);
-    $("empty").textContent = "Ralat memuatkan data: " + error.message;
+    $("empty").textContent = "Could not load data: " + error.message;
   }
 }
 
@@ -1032,7 +1040,7 @@ async function start(currentUser) {
 function showView(viewId) {
   $("moreMenu").classList.remove("open");
   document.querySelectorAll(".view-section").forEach(section => section.classList.toggle("active-view",section.id===viewId));
-  document.querySelectorAll(".nav-btn").forEach(button => button.classList.toggle("active",button.dataset.view===viewId || (button.dataset.view==="moreMenu" && ["historyView","assistantView"].includes(viewId))));
+  document.querySelectorAll(".nav-btn").forEach(button => button.classList.toggle("active",button.dataset.view===viewId || (button.dataset.view==="moreMenu" && ["historyView","assistantView","settingsView"].includes(viewId))));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function openAddModal() {
@@ -1041,7 +1049,9 @@ function openAddModal() {
 }
 function closeAddModal() {
   $("addPanel").classList.remove("open");
+  $("editPanel").classList.remove("open");
   $("modalBackdrop").classList.remove("open");
+  editingItemId = null;
 }
 $("closeAddBtn").addEventListener("click",closeAddModal);
 $("modalBackdrop").addEventListener("click",closeAddModal);
