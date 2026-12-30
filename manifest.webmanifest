@@ -1,13 +1,12 @@
-
 {
-  "name": "FlowExpense AI",
+  "name": "FlowExpense",
   "short_name": "FlowExpense",
   "description": "Personal Monthly Commitment Checklist",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#10131c",
-  "theme_color": "#10131c",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
   "icons": [
     {
       "src": "./icon.svg",

@@ -1,11 +1,13 @@
 
-const CACHE_NAME = "flowexpense-pwa-v1";
+const CACHE_NAME = "flowexpense-pwa-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./supabase.js",
+  "./icon-180.png"
 ];
 
 self.addEventListener("install", event => {
@@ -36,7 +38,10 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("./index.html"))
+      fetch(request).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put("./index.html", copy)); }
+        return res;
+      }).catch(() => caches.match("./index.html"))
     );
     return;
   }
