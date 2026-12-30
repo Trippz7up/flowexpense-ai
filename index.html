@@ -276,7 +276,16 @@ async function loadMonth(){
     if(t.error) throw t.error;
     if(t.data.length){
       const rows=t.data.map(x=>({user_id:user.id,template_id:x.id,month_key:key,
-        title:x.title,category:x.category,amount:x.amount||0,completed:false}));
+        title:x.title,category:x.category,due_date: x.due_day
+  ? `${key}-${String(Math.min(
+      x.due_day,
+      new Date(
+        Number(key.slice(0,4)),
+        Number(key.slice(5,7)),
+        0
+      ).getDate()
+    )).padStart(2,"0")}`
+  : null,amount:x.amount||0,completed:false}));
       const ins=await db.from("monthly_items").insert(rows);
       if(ins.error) throw ins.error;
       const again=await db.from("monthly_items").select("*")
@@ -414,6 +423,8 @@ async function addItem() {
   }
 
   const category = $("newCategory").value;
+  const dueDate = $("newDueDate").value || null;
+const dueDay = dueDate ? Number(dueDate.split("-")[2]) : null;
   const amount = Math.max(0, Number($("newAmount").value) || 0);
   const recurring = $("recurring").checked;
 
@@ -426,6 +437,7 @@ async function addItem() {
       const template = {
         id: templateId,
         user_id: user.id,
+        due_day: dueDay
         title,
         category,
         amount,
@@ -443,12 +455,13 @@ async function addItem() {
         });
       }
     }
-
+$("newDueDate").value = "";
     const item = {
       id: makeId(),
       user_id: user.id,
       template_id: templateId,
       month_key: monthKey(monthDate),
+      due_date: dueDate, 
       title,
       category,
       amount,
