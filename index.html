@@ -260,32 +260,83 @@ function render(){
       <button class="danger" data-delete="${x.id}" title="Padam">×</button>
     </div>`).join("");
 }
-async function addItem(){
-  const title=$("newTitle").value.trim();
-  if(!title){$("addMessage").textContent="Masukkan nama item dahulu.";return}
-  const category=$("newCategory").value;
-  const amount=Math.max(0,Number($("newAmount").value)||0);
-  const recurring=$("recurring").checked;
-  $("addBtn").disabled=true;
-  try{
-    let templateId=null;
-    if(recurring){
-      const t=await db.from("recurring_templates").insert({
-        user_id:user.id,title,category,amount,active:true
-      }).select().single();
-      if(t.error) throw t.error;
-      templateId=t.data.id;
+async function addItem() {
+  const title = $("newTitle").value.trim();
+
+  if (!title) {
+    $("addMessage").textContent = "Masukkan nama item dahulu.";
+    return;
+  }
+
+  const category = $("newCategory").value;
+  const amount = Math.max(0, Number($("newAmount").value) || 0);
+  const recurring = $("recurring").checked;
+
+  $("addBtn").disabled = true;
+
+  try {
+    let templateId = recurring ? makeId() : null;
+
+    if (recurring) {
+      const template = {
+        id: templateId,
+        user_id: user.id,
+        title,
+        category,
+        amount,
+        active: true
+      };
+
+      if (navigator.onLine) {
+        const result = await db.from("recurring_templates").upsert(template);
+        if (result.error) throw result.error;
+      } else {
+        addToQueue({
+          action: "upsert",
+          table: "recurring_templates",
+          row: template
+        });
+      }
     }
-    const r=await db.from("monthly_items").insert({
-      user_id:user.id,template_id:templateId,month_key:monthKey(monthDate),
-      title,category,amount,completed:false
-    });
-    if(r.error) throw r.error;
-    $("newTitle").value="";$("newAmount").value="";
-    $("addMessage").textContent="Item berjaya ditambah.";
-    await loadMonth();
-  }catch(e){$("addMessage").textContent=e.message}
-  finally{$("addBtn").disabled=false}
+
+    const item = {
+      id: makeId(),
+      user_id: user.id,
+      template_id: templateId,
+      month_key: monthKey(monthDate),
+      title,
+      category,
+      amount,
+      completed: false
+    };
+
+    if (navigator.onLine) {
+      const result = await db.from("monthly_items").upsert(item);
+      if (result.error) throw result.error;
+    } else {
+      addToQueue({
+        action: "upsert",
+        table: "monthly_items",
+        row: item
+      });
+    }
+
+    items.push(item);
+    saveLocal();
+    render();
+
+    $("newTitle").value = "";
+    $("newAmount").value = "";
+
+    $("addMessage").textContent = navigator.onLine
+      ? "Item berjaya disimpan."
+      : "Disimpan dalam telefon. Akan sync apabila internet kembali.";
+
+  } catch (error) {
+    $("addMessage").textContent = "Ralat: " + error.message;
+  } finally {
+    $("addBtn").disabled = false;
+  }
 }
 $("list").addEventListener("change",async e=>{
   const id=e.target.dataset.check;if(!id)return;
