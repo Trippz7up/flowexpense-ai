@@ -98,6 +98,9 @@
     .panel{transition:transform .2s ease,box-shadow .2s ease}
     .panel:active{transform:translateY(1px)}
     .floating-add{box-shadow:0 10px 25px rgba(198,161,91,.25),0 3px 0 rgba(92,67,28,.5);background:linear-gradient(145deg,#d6b873,#a9823f)}
+    .overlay{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px}
+    .overlay.open{display:flex}
+    .overlay .modal-card{display:block;position:relative;left:auto;top:auto;transform:none;width:min(420px,100%);max-height:calc(100dvh - 32px);margin:0}
     /* Keep add/edit dialogs centered on narrow phone screens. */
     .panel.modal-card{position:fixed;left:50%;top:50%;width:min(520px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);overflow-y:auto;transform:translate(-50%,-50%);z-index:50}
     .panel.modal-card.open{display:block}
@@ -242,6 +245,22 @@
 </main>
 <div class="modal-backdrop" id="modalBackdrop"></div>
 
+<div class="overlay" id="logoutConfirmModal" aria-hidden="true">
+  <div class="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">ACCOUNT</div>
+        <h2 id="logoutConfirmTitle">Log Out?</h2>
+      </div>
+      <button class="icon-btn" id="logoutConfirmClose" type="button" aria-label="Close">×</button>
+    </div>
+    <p>Are you sure you want to log out of FlowExpense AI?</p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="logoutCancelBtn" type="button">Cancel</button>
+      <button class="btn primary" id="logoutConfirmBtn" type="button">Log Out</button>
+    </div>
+  </div>
+</div>
 <script>
 (async function bootFlowExpense() {
 "use strict";
@@ -1118,22 +1137,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
-<div class="overlay" id="logoutConfirmModal" aria-hidden="true">
-  <div class="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
-    <div class="modal-head">
-      <div>
-        <div class="eyebrow">ACCOUNT</div>
-        <h2 id="logoutConfirmTitle">Log Out?</h2>
-      </div>
-      <button class="icon-btn" id="logoutConfirmClose" type="button" aria-label="Close">×</button>
-    </div>
-    <p>Are you sure you want to log out of FlowExpense AI?</p>
-    <div class="modal-actions">
-      <button class="btn secondary" id="logoutCancelBtn" type="button">Cancel</button>
-      <button class="btn primary" id="logoutConfirmBtn" type="button">Log Out</button>
-    </div>
-  </div>
-</div>
+
 
 </body>
 </html>
