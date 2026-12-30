@@ -115,6 +115,96 @@ const SUPABASE_KEY = "sb_publishable_a4kK707G4gNlN-6tuzvHoQ_-BmhiCg6";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let user = null;
+  
+// FLOWEXPENSE OFFLINE STORAGE
+let syncRunning = false;
+
+function cacheKey() {
+  return "flowexpense_cache_" + user.id + "_" + monthKey(monthDate);
+}
+
+function queueKey() {
+  return "flowexpense_queue_" + user.id;
+}
+
+function saveLocal() {
+  localStorage.setItem(cacheKey(), JSON.stringify(items));
+}
+
+function getLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(cacheKey()) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function getQueue() {
+  try {
+    return JSON.parse(localStorage.getItem(queueKey()) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveQueue(queue) {
+  localStorage.setItem(queueKey(), JSON.stringify(queue));
+}
+
+function addToQueue(operation) {
+  const queue = getQueue();
+  queue.push(operation);
+  saveQueue(queue);
+}
+
+function makeId() {
+  return crypto.randomUUID();
+}
+
+async function syncOfflineChanges() {
+  if (!navigator.onLine || !user || syncRunning) return;
+
+  syncRunning = true;
+
+  try {
+    let queue = getQueue();
+
+    while (queue.length && navigator.onLine) {
+      const task = queue[0];
+      let result;
+
+      if (task.action === "upsert") {
+        result = await db.from(task.table).upsert(task.row);
+      } else if (task.action === "delete") {
+        result = await db.from(task.table)
+          .delete()
+          .eq("id", task.id)
+          .eq("user_id", user.id);
+      }
+
+      if (result?.error) {
+        console.error("Sync error:", result.error);
+        break;
+      }
+
+      queue.shift();
+      saveQueue(queue);
+    }
+
+    if (queue.length === 0) {
+      console.log("All offline changes synced.");
+      await loadMonth();
+    }
+  } catch (error) {
+    console.error("Offline sync failed:", error);
+  } finally {
+    syncRunning = false;
+  }
+}
+
+window.addEventListener("online", () => {
+  syncOfflineChanges();
+});
 let monthDate = new Date();
 let items = [];
 
