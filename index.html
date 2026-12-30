@@ -50,6 +50,9 @@
     .status{font-size:12px;padding:7px 10px;border-radius:20px;background:#252d3c;color:var(--muted)}
     .status.online{color:var(--green)}.status.offline{color:var(--gold)}
     .section-note{font-size:12px;color:var(--muted);line-height:1.5}
+    .assistant-prompts{margin-top:10px}
+    .assistant-prompts button{font-size:12px;padding:9px 10px}
+    #answer{white-space:pre-wrap;line-height:1.6}
     @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:11px}.stat strong{font-size:17px}.panel{padding:16px}.calendar-day{min-height:54px}}
   </style>
 </head>
@@ -149,8 +152,14 @@
         <button id="askBtn">Tanya</button>
         <button id="clearAnswerBtn" class="secondary" type="button">Padam jawapan</button>
       </div>
+      <div class="actions assistant-prompts">
+        <button class="secondary prompt-btn" data-prompt="Apa komitmen yang hampir tarikh akhir?">Hampir tarikh akhir</button>
+        <button class="secondary prompt-btn" data-prompt="Ada bayaran tertunggak?">Tertunggak</button>
+        <button class="secondary prompt-btn" data-prompt="Pecahkan jumlah ikut kategori">Ikut kategori</button>
+        <button class="secondary prompt-btn" data-prompt="Tunjukkan trend tiga bulan">Trend 3 bulan</button>
+      </div>
       <p id="answer" class="gold" aria-live="polite"></p>
-      <p class="small">Pembantu pintar berasaskan peraturan, bukan model AI generatif seperti ChatGPT. Ia hanya menjawab berdasarkan rekod yang boleh diakses dalam akaun anda.</p>
+      <p class="small">Pembantu analisis setempat: membaca rekod Supabase anda untuk mengesan tarikh hampir tiba, item lewat, pecahan kategori dan trend. Ia bukan model AI generatif seperti ChatGPT.</p>
     </section>
   </section>
 </main>
@@ -709,12 +718,37 @@ function listTitles(rows) {
   return rows.length ? rows.map(row => row.title).join(", ") : "Tiada";
 }
 
+function localDateOnly(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function daysBetween(dateText, todayText = localDateOnly()) {
+  const a = new Date(`${todayText}T00:00:00`);
+  const b = new Date(`${dateText}T00:00:00`);
+  return Math.round((b-a)/86400000);
+}
+
+function categoryBreakdown(rows) {
+  const grouped = {};
+  rows.forEach(row => {
+    const category = row.category || "Lain-lain";
+    if (!grouped[category]) grouped[category] = {count:0, amount:0, pending:0};
+    grouped[category].count++;
+    grouped[category].amount += Number(row.amount || 0);
+    if (!row.completed) grouped[category].pending++;
+  });
+  return Object.entries(grouped).sort((a,b) => b[1].amount-a[1].amount);
+}
+
 async function answerAssistant() {
   const rawQuestion = $("ask").value.trim();
   const question = rawQuestion.toLowerCase();
 
   if (!rawQuestion) {
-    $("answer").textContent = "Taip soalan dahulu. Contoh: Apa yang masih belum selesai?";
+    $("answer").textContent = "Taip soalan dahulu. Contoh: Apa komitmen yang hampir tarikh akhir?";
     return;
   }
   if (!user) {
@@ -723,23 +757,72 @@ async function answerAssistant() {
   }
 
   $("askBtn").disabled = true;
-  $("answer").textContent = "Sedang menyemak rekod anda...";
+  $("answer").textContent = "Sedang menganalisis rekod anda...";
 
   try {
     const currentKey = monthKey(monthDate);
     const current = summarizeRows(items);
     const prevKey = monthKeyFromOffset(-1);
+    const today = localDateOnly();
 
-    if (/(banding|compare|beza|perbezaan).*(bulan lepas|bulan sebelumnya|previous month|last month)|(bulan lepas|bulan sebelumnya).*(banding|compare|beza|perbezaan)/.test(question)) {
+    const wantsCompare = /(banding|compare|beza|perbezaan).*(bulan lepas|bulan sebelumnya|previous month|last month)|(bulan lepas|bulan sebelumnya).*(banding|compare|beza|perbezaan)/.test(question);
+    const wantsTrend = /(trend|corak|tiga bulan|3 bulan|three months)/.test(question);
+    const wantsOverdue = /(tertunggak|lewat|terlepas|overdue)/.test(question);
+    const wantsSoon = /(hampir|akan tiba|akan datang|terdekat|segera|soon)/.test(question) && /(tarikh|deadline|bayar|komitmen|due)/.test(question);
+    const wantsCategory = /(kategori|pecahan|pecahkan|ikut jenis)/.test(question);
+
+    if (wantsTrend) {
+      const keys = [-2,-1,0].map(monthKeyFromOffset);
+      const records = await Promise.all(keys.map(fetchMonthForAssistant));
+      const summaries = records.map((rows,index) => ({key:keys[index], ...summarizeRows(rows)}));
+      $("answer").textContent = "Trend tiga bulan:\n" + summaries.map(s =>
+        `${monthNameFromKey(s.key)}: ${s.total} item, ${s.completed} selesai, ${s.pending} belum selesai, jumlah ${money(s.amount)}`
+      ).join("\n") + "\n\nNota: bulan tanpa rekod dipaparkan sebagai sifar.";
+    } else if (wantsCompare) {
       const previousRows = await fetchMonthForAssistant(prevKey);
       const previous = summarizeRows(previousRows);
       const amountDiff = current.amount - previous.amount;
       const itemDiff = current.total - previous.total;
+      const amountText = `${amountDiff > 0 ? "+" : amountDiff < 0 ? "−" : ""}${money(Math.abs(amountDiff))}`;
       $("answer").textContent =
         `Perbandingan ${monthNameFromKey(currentKey)} dengan ${monthNameFromKey(prevKey)}:\n` +
         `Jumlah komitmen: ${current.total} item berbanding ${previous.total} item (${itemDiff > 0 ? "+" : ""}${itemDiff}).\n` +
-        `Nilai komitmen: ${money(current.amount)} berbanding ${money(previous.amount)} (${amountDiff >= 0 ? "+" : "−"}${money(Math.abs(amountDiff))}).\n` +
+        `Nilai komitmen: ${money(current.amount)} berbanding ${money(previous.amount)} (${amountText}).\n` +
         `Selesai: ${current.completed} berbanding ${previous.completed}; belum selesai: ${current.pending} berbanding ${previous.pending}.`;
+    } else if (wantsOverdue || wantsSoon) {
+      const dueRows = current.pendingRows.filter(row => row.due_date);
+      const selected = dueRows.filter(row => {
+        const delta = daysBetween(row.due_date, today);
+        return wantsOverdue ? delta < 0 : delta >= 0 && delta <= 7;
+      }).sort((a,b) => a.due_date.localeCompare(b.due_date));
+
+      $("answer").textContent = selected.length
+        ? (wantsOverdue ? "Item yang sudah lewat:\n" : "Item yang hampir tarikh akhir (7 hari):\n") +
+          selected.map(row => {
+            const delta = daysBetween(row.due_date, today);
+            const timing = delta < 0 ? `${Math.abs(delta)} hari lewat` : delta === 0 ? "hari ini" : `dalam ${delta} hari`;
+            return `• ${row.title} — ${row.due_date} (${timing})`;
+          }).join("\n")
+        : (wantsOverdue
+          ? "Tiada item belum selesai yang mempunyai tarikh akhir sebelum hari ini."
+          : "Tiada item belum selesai dengan tarikh akhir dalam 7 hari akan datang.");
+    } else if (wantsCategory) {
+      const groups = categoryBreakdown(items);
+      $("answer").textContent = groups.length
+        ? "Pecahan komitmen ikut kategori:\n" + groups.map(([name,data]) =>
+            `• ${name}: ${data.count} item, ${money(data.amount)}, ${data.pending} belum selesai`
+          ).join("\n")
+        : "Belum ada rekod untuk dianalisis.";
+    } else if (/(cadang|nasihat|apa perlu|apa patut|tindakan|recommend)/.test(question)) {
+      const overdue = current.pendingRows.filter(row => row.due_date && daysBetween(row.due_date) < 0);
+      const soon = current.pendingRows.filter(row => row.due_date && daysBetween(row.due_date) >= 0 && daysBetween(row.due_date) <= 7);
+      const suggestions = [];
+      if (overdue.length) suggestions.push(`Semak dahulu ${overdue.length} item yang sudah melepasi tarikh akhir: ${listTitles(overdue)}.`);
+      if (soon.length) suggestions.push(`${soon.length} item akan sampai tarikh akhir dalam 7 hari: ${listTitles(soon)}.`);
+      if (current.pendingRows.length && !overdue.length && !soon.length) suggestions.push(`Semak status ${current.pending} item yang masih belum selesai.`);
+      if (!current.pendingRows.length) suggestions.push("Semua item bulan ini ditandakan selesai. Semak semula tarikh dan amaun jika ada perubahan.");
+      $("answer").textContent = "Cadangan berdasarkan rekod:\n" + suggestions.map((s,i) => `${i+1}. ${s}`).join("\n") +
+        "\n\nIni peringatan berdasarkan checklist, bukan nasihat kewangan.";
     } else if (/(bulan lepas|bulan sebelumnya|previous month|last month)/.test(question)) {
       const previousRows = await fetchMonthForAssistant(prevKey);
       const summary = summarizeRows(previousRows);
@@ -747,30 +830,37 @@ async function answerAssistant() {
         `${monthNameFromKey(prevKey)}: ${summary.total} item; ${summary.completed} selesai; ` +
         `${summary.pending} belum selesai. Jumlah komitmen ${money(summary.amount)} dan jumlah selesai ${money(summary.paid)}.`;
     } else if (/(tarikh|due date|deadline|bila perlu|bila kena)/.test(question)) {
-      const rows = current.pending.filter(row => row.due_date);
+      const rows = current.pendingRows.filter(row => row.due_date);
       $("answer").textContent = rows.length
         ? "Tarikh akhir item belum selesai:\n" + rows.map(row => `${row.title}: ${row.due_date}`).join("\n")
         : "Tiada tarikh akhir direkodkan untuk item yang belum selesai bulan ini.";
     } else if (/(belum|pending|tertunggak|tak selesai|tidak selesai)/.test(question)) {
-      $("answer").textContent = current.pending.length
-        ? `Belum selesai (${current.pending.length}): ${listTitles(current.pendingRows)}`
+      $("answer").textContent = current.pending
+        ? `Belum selesai (${current.pending}): ${listTitles(current.pendingRows)}`
         : "Semua item bulan ini sudah ditandakan selesai.";
     } else if (/(senarai|list|apa item|semua item)/.test(question)) {
       $("answer").textContent = items.length
         ? "Senarai item bulan ini:\n" + items.map(row => `${row.completed ? "✓" : "•"} ${row.title}`).join("\n")
         : "Tiada item untuk bulan ini.";
     } else if (/(jumlah|total|berapa|nilai|amount|ringkasan|summary|laporan)/.test(question)) {
+      const rate = current.total ? Math.round(current.completed/current.total*100) : 0;
       $("answer").textContent =
         `Ringkasan ${monthNameFromKey(currentKey)}:\n` +
         `Jumlah item: ${current.total}\nSelesai: ${current.completed}\nBelum selesai: ${current.pending}\n` +
-        `Jumlah komitmen: ${money(current.amount)}\nJumlah item selesai: ${money(current.paid)}.`;
+        `Kemajuan: ${rate}%\nJumlah komitmen: ${money(current.amount)}\nJumlah item selesai: ${money(current.paid)}.`;
     } else if (/(selesai|paid|complete)/.test(question)) {
       $("answer").textContent = current.completedRows.length
         ? `Item selesai (${current.completed}): ${listTitles(current.completedRows)}`
         : "Belum ada item yang ditandakan selesai bulan ini.";
     } else {
       $("answer").textContent =
-        "Saya boleh bantu semak item belum selesai, item selesai, senarai komitmen, tarikh akhir, jumlah bulanan atau bandingkan dengan bulan lepas. Cuba tanya: “Bandingkan bulan ini dengan bulan lepas.”";
+        "Saya boleh bantu analisis checklist anda. Cuba tanya:\n" +
+        "• Apa yang masih belum selesai?\n" +
+        "• Ada bayaran tertunggak atau hampir tarikh akhir?\n" +
+        "• Pecahkan jumlah ikut kategori.\n" +
+        "• Tunjukkan trend tiga bulan.\n" +
+        "• Bandingkan bulan ini dengan bulan lepas.\n" +
+        "• Apa tindakan yang perlu saya semak?";
     }
   } catch (error) {
     $("answer").textContent = "Tidak dapat membaca rekod: " + error.message;
@@ -778,8 +868,13 @@ async function answerAssistant() {
     $("askBtn").disabled = false;
   }
 }
-
 $("askBtn").addEventListener("click",answerAssistant);
+document.querySelectorAll(".prompt-btn").forEach(button => {
+  button.addEventListener("click",() => {
+    $("ask").value = button.dataset.prompt;
+    answerAssistant();
+  });
+});
 $("ask").addEventListener("keydown",event => {
   if (event.key === "Enter") answerAssistant();
 });
