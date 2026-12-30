@@ -113,7 +113,7 @@
       <div class="stat"><span class="small">Selesai (RM)</span><strong id="paid">RM 0.00</strong></div>
     </section>
 
-    <section class="panel">
+    <section class="panel view-section active-view" id="checklistView">
       <div class="topline">
         <h3>Monthly Checklist</h3>
         <div class="month-switch">
@@ -126,26 +126,26 @@
       <p class="small" id="empty"></p>
     </section>
 
-    <section class="panel">
+    <section class="panel view-section" id="calendarView">
       <h3><span class="gold">Calendar</span> — Due Dates</h3>
       <div id="calendar"></div>
       <p class="section-note">Tarikh yang mempunyai komitmen akan ditandakan. Tetapkan tarikh akhir semasa menambah item.</p>
     </section>
 
-    <section class="panel">
+    <section class="panel view-section" id="reportsView">
       <h3><span class="gold">Reports</span> — Monthly Summary</h3>
       <div id="report"></div>
       <button class="secondary" id="exportBtn">Export CSV</button>
     </section>
 
-    <section class="panel">
+    <section class="panel view-section" id="historyView">
       <h3><span class="gold">History</span> — Rekod Bulanan</h3>
       <p class="small">Enam bulan terkini yang mempunyai rekod dalam Supabase.</p>
       <div id="history"><p class="muted">Sejarah akan dimuatkan selepas log masuk.</p></div>
     </section>
 
-    <section class="panel">
-      <h3>Tambah Commitment</h3>
+    <section class="panel modal-card" id="addPanel">
+      <div class="modal-heading"><div><div class="eyebrow">ITEM BAHARU</div><h3>Tambah Commitment</h3></div><button class="icon-button" id="closeAddBtn" type="button">×</button></div>
       <label for="newTitle">Nama item</label>
       <input id="newTitle" placeholder="Contoh: Bil elektrik TNB">
       <label for="newCategory">Kategori</label>
@@ -162,7 +162,7 @@
       <div id="addMessage" class="small"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel view-section" id="assistantView">
       <h3><span class="gold">Flow Assistant</span> — Pembantu Komitmen</h3>
       <p class="muted">Tanya soalan tentang checklist dan rekod bulanan anda. Jawapan dijana daripada data Supabase anda — tiada API berbayar diperlukan.</p>
       <label for="ask">Soalan</label>
@@ -197,7 +197,34 @@
 <div class="modal-backdrop" id="modalBackdrop"></div>
 
 <script>
+(async function bootFlowExpense() {
 "use strict";
+
+// Cuba CDN kedua jika pustaka Supabase utama gagal dimuatkan.
+if (!window.supabase || !window.supabase.createClient) {
+  try {
+    await new Promise((resolve, reject) => {
+      const fallback = document.createElement("script");
+      fallback.src = "https://unpkg.com/@supabase/supabase-js@2";
+      fallback.onload = resolve;
+      fallback.onerror = reject;
+      document.head.appendChild(fallback);
+    });
+  } catch (error) {
+    document.getElementById("connectionStatus").textContent = "Sambungan aplikasi gagal";
+    document.getElementById("connectionStatus").className = "status offline";
+    document.getElementById("auth").style.display = "block";
+    document.getElementById("message").textContent = "Pustaka sambungan gagal dimuatkan. Semak internet dan refresh semula.";
+    return;
+  }
+}
+if (!window.supabase || !window.supabase.createClient) {
+  document.getElementById("connectionStatus").textContent = "Sambungan aplikasi gagal";
+  document.getElementById("connectionStatus").className = "status offline";
+  document.getElementById("auth").style.display = "block";
+  document.getElementById("message").textContent = "Pustaka sambungan gagal dimuatkan. Semak internet dan refresh semula.";
+  return;
+}
 
 // Supabase project configuration
 const SUPABASE_URL = "https://wzcixwhvzbttmonoykzy.supabase.co";
@@ -974,6 +1001,8 @@ function closeAddModal() {
   $("addPanel").classList.remove("open");
   $("modalBackdrop").classList.remove("open");
 }
+$("closeAddBtn").addEventListener("click",closeAddModal);
+$("modalBackdrop").addEventListener("click",closeAddModal);
 document.querySelectorAll(".nav-btn").forEach(button => button.addEventListener("click",() => {
   if (button.dataset.view==="moreMenu") $("moreMenu").classList.toggle("open");
   else showView(button.dataset.view);
@@ -1010,6 +1039,7 @@ db.auth.onAuthStateChange((event,session) => {
 });
 
 updateConnectionStatus();
+})(); // end bootFlowExpense
 </script>
 
 <script>
