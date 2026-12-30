@@ -320,6 +320,91 @@ function render() {
   renderCalendar();
   renderReport();
 }
+function renderCalendar() {
+  const year = monthDate.getFullYear();
+  const month = monthDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  const names = ["Aha","Isn","Sel","Rab","Kha","Jum","Sab"];
+  let html = '<div class="calendar-head">';
+
+  names.forEach(n => html += `<div>${n}</div>`);
+  html += '</div><div class="calendar-grid">';
+
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div></div>';
+  }
+
+  for (let day = 1; day <= days; day++) {
+    const date = [
+      year,
+      String(month + 1).padStart(2,"0"),
+      String(day).padStart(2,"0")
+    ].join("-");
+
+    const matches = items.filter(x => x.due_date === date);
+    const isToday =
+      today.getFullYear() === year &&
+      today.getMonth() === month &&
+      today.getDate() === day;
+
+    html += `
+      <div class="calendar-day ${isToday?"today":""} ${matches.length?"has-item":""}">
+        ${day}
+        ${matches.length ? `<small>${matches.length} item</small>` : ""}
+      </div>
+    `;
+  }
+
+  html += '</div>';
+  $("calendar").innerHTML = html;
+}
+
+function renderReport() {
+  const done = items.filter(x => x.completed);
+  const pending = items.filter(x => !x.completed);
+
+  const total = items.reduce((a,x) => a + Number(x.amount || 0), 0);
+  const paid = done.reduce((a,x) => a + Number(x.amount || 0), 0);
+
+  $("report").innerHTML = `
+    <div class="report-row"><span>Jumlah komitmen</span><b>${items.length}</b></div>
+    <div class="report-row"><span>Selesai</span><b>${done.length}</b></div>
+    <div class="report-row"><span>Belum selesai</span><b>${pending.length}</b></div>
+    <div class="report-row"><span>Jumlah keseluruhan</span><b>RM ${total.toFixed(2)}</b></div>
+    <div class="report-row"><span>Jumlah selesai</span><b>RM ${paid.toFixed(2)}</b></div>
+  `;
+}
+
+$("exportBtn").onclick = () => {
+  const rows = [
+    ["Item","Kategori","Tarikh Akhir","Status","Jumlah RM"],
+    ...items.map(x => [
+      x.title,
+      x.category,
+      x.due_date || "",
+      x.completed ? "Selesai" : "Belum selesai",
+      Number(x.amount || 0).toFixed(2)
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value => `"${String(value).replace(/"/g,'""')}"`).join(",")
+  ).join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type:"text/csv;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "FlowExpense-" + monthKey(monthDate) + ".csv";
+  link.click();
+  URL.revokeObjectURL(url);
+};
 async function addItem() {
   const title = $("newTitle").value.trim();
 
