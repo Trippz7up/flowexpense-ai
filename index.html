@@ -287,24 +287,38 @@ async function loadMonth(){
   }
   items=data; render();
 }
-function render(){
-  const done=items.filter(x=>x.completed);
-  $("total").textContent=items.length;
-  $("completed").textContent=done.length;
-  $("pending").textContent=items.length-done.length;
-  const total=items.reduce((a,x)=>a+Number(x.amount||0),0);
-  const paid=done.reduce((a,x)=>a+Number(x.amount||0),0);
-  $("amount").textContent="RM "+total.toFixed(2);
-  $("paid").textContent="RM "+paid.toFixed(2);
-  $("empty").textContent=items.length?"":"Tiada item untuk bulan ini. Tambah item di bawah.";
-  $("list").innerHTML=items.map(x=>`
+
+function render() {
+  const done = items.filter(x => x.completed);
+  const pending = items.filter(x => !x.completed);
+
+  $("total").textContent = items.length;
+  $("completed").textContent = done.length;
+  $("pending").textContent = pending.length;
+
+  const total = items.reduce((a,x) => a + Number(x.amount || 0), 0);
+  const paid = done.reduce((a,x) => a + Number(x.amount || 0), 0);
+
+  $("amount").textContent = "RM " + total.toFixed(2);
+  $("paid").textContent = "RM " + paid.toFixed(2);
+
+  $("empty").textContent = items.length
+    ? "" : "Tiada item untuk bulan ini.";
+
+  $("list").innerHTML = items.map(x => `
     <div class="item">
       <input type="checkbox" data-check="${x.id}" ${x.completed?"checked":""}>
       <div class="item-name ${x.completed?"done":""}">
-        ${esc(x.title)}<div class="small">${esc(x.category)}</div>
+        ${esc(x.title)}
+        <div class="small">${esc(x.category)}</div>
+        <div class="small">${x.due_date ? "Due: " + esc(x.due_date) : "Tiada tarikh akhir"}</div>
       </div>
-      <button class="danger" data-delete="${x.id}" title="Padam">×</button>
-    </div>`).join("");
+      <button class="danger" data-delete="${x.id}">×</button>
+    </div>
+  `).join("");
+
+  renderCalendar();
+  renderReport();
 }
 async function addItem() {
   const title = $("newTitle").value.trim();
