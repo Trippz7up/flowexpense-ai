@@ -98,6 +98,11 @@
     .panel{transition:transform .2s ease,box-shadow .2s ease}
     .panel:active{transform:translateY(1px)}
     .floating-add{box-shadow:0 10px 25px rgba(198,161,91,.25),0 3px 0 rgba(92,67,28,.5);background:linear-gradient(145deg,#d6b873,#a9823f)}
+    /* Keep add/edit dialogs centered on narrow phone screens. */
+    .panel.modal-card{position:fixed;left:50%;top:50%;width:min(520px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);overflow-y:auto;transform:translate(-50%,-50%);z-index:50}
+    .panel.modal-card.open{display:block}
+    @media(max-width:600px){.panel.modal-card{padding:18px;width:calc(100vw - 28px);max-width:calc(100vw - 28px);max-height:calc(100dvh - 32px)}}
+
 
     @media(max-width:600px){main{padding:17px 13px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat,.stat:nth-child(4),.stat:nth-child(5){grid-column:span 1;padding:12px}.stat strong{font-size:19px}.stat:nth-child(4){background:var(--paper)}.stat:nth-child(5){background:#ede5d9}.panel{padding:17px;border-radius:19px}.calendar-day{min-height:54px}.welcome-row{padding:8px 2px 18px}}
   </style>
@@ -129,7 +134,7 @@
   <section id="app">
     <div class="welcome-row">
       <div><p class="date-time" id="dateTime" aria-live="off"></p><div class="eyebrow">PERSONAL COMMITMENT</div><h2 class="welcome-title">Your commitments<br><span>made simple.</span></h2><p class="welcome-copy">Stay on top of this month.</p></div>
-      <button class="icon-button" id="logoutBtn" aria-label="Log out" title="Log out">↗</button>
+      <button class="icon-button" id="logoutBtn" aria-label="Log out" title="Log out">⇥</button>
     </div>
     <section class="stats" id="dashboardStats">
       <div class="stat"><span class="small">Total items</span><strong id="total">0</strong></div>
@@ -230,6 +235,8 @@
     <div class="more-sheet" id="moreMenu">
       <button class="more-link" data-view="historyView"><span>◫</span> Monthly records <b>›</b></button>
       <button class="more-link" data-view="assistantView"><span>✧</span> Flow Assistant <b>›</b></button>
+      <button class="more-link" data-view="settingsView"><span>⚙</span> Settings <b>›</b></button>
+      <button class="more-link" id="moreLogoutBtn"><span>↗</span> Log Out <b>›</b></button>
       <button class="more-link" id="moreCloseBtn">Close <b>×</b></button>
     </div>
     <button class="floating-add" id="openAddBtn" aria-label="Add commitment">＋</button>
@@ -1019,6 +1026,8 @@ async function logoutFlow() {
   showApp(false);
 }
 $("settingsLogoutBtn").addEventListener("click",logoutFlow);
+$("logoutBtn").addEventListener("click",logoutFlow);
+$("moreLogoutBtn").addEventListener("click",logoutFlow);
 $("themeSelect").addEventListener("change",event => applyTheme(event.target.value));
 
 async function start(currentUser) {
