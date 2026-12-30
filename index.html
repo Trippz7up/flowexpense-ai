@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10131c">
@@ -245,6 +247,15 @@ db.auth.onAuthStateChange((_event,session)=>{
   if(session&&!user)start(session.user);
   if(!session){user=null;showApp(false)}
 });
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("FlowExpense PWA ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
 </script>
 </body>
 </html>
