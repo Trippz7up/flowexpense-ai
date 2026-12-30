@@ -423,41 +423,45 @@ async function loadMonth() {
 
   items = data || [];
 
-  // Generate this month's records from active recurring templates only
-  // when no monthly records exist yet.
-  if (items.length === 0) {
-    const templatesResult = await db.from("recurring_templates")
+  // Ensure every active recurring template has one record for this month.
+  // Do this even when one-off or other checklist items already exist.
+  const templatesResult = await db.from("recurring_templates")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("active", true);
+
+  if (templatesResult.error) throw templatesResult.error;
+
+  const existingTemplateIds = new Set(
+    items.filter(item => item.template_id).map(item => item.template_id)
+  );
+  const missingTemplates = (templatesResult.data || [])
+    .filter(template => !existingTemplateIds.has(template.id));
+
+  if (missingTemplates.length) {
+    const rows = missingTemplates.map(template => ({
+      id: makeId(),
+      user_id: user.id,
+      template_id: template.id,
+      month_key: key,
+      title: template.title,
+      category: template.category || "Other",
+      amount: Number(template.amount || 0),
+      due_date: dueDateForMonth(template.due_day, key),
+      completed: false
+    }));
+
+    const insertResult = await db.from("monthly_items").insert(rows);
+    if (insertResult.error) throw insertResult.error;
+
+    const reload = await db.from("monthly_items")
       .select("*")
       .eq("user_id", user.id)
-      .eq("active", true);
+      .eq("month_key", key)
+      .order("created_at");
 
-    if (templatesResult.error) throw templatesResult.error;
-
-    if (templatesResult.data && templatesResult.data.length) {
-      const rows = templatesResult.data.map(template => ({
-        id: makeId(),
-        user_id: user.id,
-        template_id: template.id,
-        month_key: key,
-        title: template.title,
-        category: template.category || "Other",
-        amount: Number(template.amount || 0),
-        due_date: dueDateForMonth(template.due_day, key),
-        completed: false
-      }));
-
-      const insertResult = await db.from("monthly_items").insert(rows);
-      if (insertResult.error) throw insertResult.error;
-
-      const reload = await db.from("monthly_items")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("month_key", key)
-        .order("created_at");
-
-      if (reload.error) throw reload.error;
-      items = reload.data || [];
-    }
+    if (reload.error) throw reload.error;
+    items = reload.data || [];
   }
 
   saveLocal();
