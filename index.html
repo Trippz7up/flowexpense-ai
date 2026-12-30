@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11151e">
+<title>FlowExpense AI</title>
+<style>
+:root {
+  --bg:#10141d;
+  --panel:#191f2b;
+  --panel2:#202735;
+  --gold:#e8bd42;
+  --text:#f3f4f6;
+  --muted:#929baa;
+  --green:#48c78e;
+  --border:#303847;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,sans-serif;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.app {max-width:1100px;margin:auto;padding:24px 18px 60px}
+header {
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:30px;gap:12px;
+}
+.brand {font-size:22px;font-weight:800;letter-spacing:-1px}
+.brand span {color:var(--gold)}
+.subtitle {font-size:12px;color:var(--muted);margin-top:4px}
+.month-nav {display:flex;align-items:center;gap:12px}
+.month-nav button,.icon-btn {
+  background:var(--panel2);border:1px solid var(--border);
+  color:white;border-radius:10px;padding:9px 13px;
+}
+h1 {font-size:28px;margin:0 0 7px}
+h2 {font-size:17px;margin:0}
+.muted {color:var(--muted)}
+.small {font-size:12px}
+.grid {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:13px;margin:22px 0;
+}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:19px;
+}
+.stat-label {font-size:12px;color:var(--muted)}
+.stat-value {font-size:27px;font-weight:750;margin-top:9px}
+.gold {color:var(--gold)}
+.green {color:var(--green)}
+.progress {
+  height:9px;background:#303847;border-radius:20px;
+  overflow:hidden;margin-top:12px;
+}
+.progress-fill {
+  height:100%;width:0;background:var(--gold);
+  transition:width .2s;
+}
+.layout {
+  display:grid;grid-template-columns:1.6fr 1fr;gap:16px;
+}
+.section-head {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:18px;
+}
+.btn {
+  border:0;border-radius:10px;padding:10px 15px;
+  background:var(--gold);color:#171717;font-weight:700;
+}
+.btn.secondary {
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);
+}
+.item {
+  display:flex;align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.item:last-child {border-bottom:0}
+.check {
+  appearance:none;width:21px;height:21px;flex-shrink:0;
+  border:2px solid #77808d;border-radius:50%;cursor:pointer;
+}
+.check:checked {background:var(--gold);border-color:var(--gold)}
+.check:checked:after {
+  content:"✓";display:block;text-align:center;
+  color:#171717;font-weight:900;font-size:14px;
+}
+.item-name {flex:1;min-width:0}
+.item-name.done {text-decoration:line-through;color:var(--muted)}
+.category {
+  display:inline-block;font-size:10px;color:var(--gold);
+  background:#332d1b;padding:4px 8px;border-radius:20px;
+  margin-top:5px;
+}
+.actions {display:flex;gap:5px}
+.actions button {
+  background:transparent;color:var(--muted);
+  border:0;padding:6px;font-size:16px;
+}
+.amount-box {font-size:24px;font-weight:750;margin:12px 0}
+.list-empty {color:var(--muted);padding:25px 0;text-align:center}
+.field {
+  width:100%;background:#111722;border:1px solid var(--border);
+  color:white;padding:12px;border-radius:9px;margin:6px 0 13px;
+}
+label {font-size:12px;color:var(--muted)}
+.modal {
+  position:fixed;inset:0;background:#000a;display:none;
+  align-items:center;justify-content:center;padding:18px;z-index:5;
+}
+.modal.show {display:flex}
+.modal-box {
+  width:100%;max-width:430px;background:var(--panel);
+  border:1px solid var(--border);border-radius:17px;padding:22px;
+}
+.modal-actions {display:flex;justify-content:flex-end;gap:8px}
+.history-row {
+  display:flex;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+footer {text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+@media(max-width:700px) {
+  .grid {grid-template-columns:repeat(2,1fr)}
+  .layout {grid-template-columns:1fr}
+  .app {padding:18px 13px 45px}
+  h1 {font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <div class="brand">FlowExpense <span>AI</span></div>
+    <div class="subtitle">Your monthly commitment companion</div>
+  </div>
+  <button class="icon-btn" onclick="showHistory()">◷ History</button>
+</header>
+
+<section>
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">←</button>
+    <h1 id="monthTitle">Month</h1>
+    <button onclick="changeMonth(1)">→</button>
+  </div>
+  <div class="muted small">Your monthly overview</div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <div class="stat-label">TOTAL ITEMS</div>
+    <div class="stat-value" id="total">0</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">COMPLETED</div>
+    <div class="stat-value green" id="completed">0</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">PENDING</div>
+    <div class="stat-value gold" id="pending">0</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">MONTHLY AMOUNT</div>
+    <div class="stat-value" id="amount">RM0.00</div>
+  </div>
+</section>
+
+<div class="card" style="margin-bottom:17px">
+  <div class="section-head">
+    <h2>Monthly Progress</h2>
+    <strong id="percent" class="gold">0%</strong>
+  </div>
+  <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+</div>
+
+<div class="layout">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h2>Monthly Checklist</h2>
+        <div class="muted small">Your commitments, your control.</div>
+      </div>
+      <button class="btn" onclick="openAdd()">+ Add</button>
+    </div>
+    <div id="items"></div>
+  </section>
+
+  <aside>
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-head"><h2>Quick Actions</h2></div>
+      <button class="btn secondary" style="width:100%;margin-bottom:9px"
+        onclick="copyPrevious()">Copy Previous Month</button>
+      <button class="btn secondary" style="width:100%;margin-bottom:9px"
+        onclick="exportCSV()">Export CSV</button>
+      <button class="btn secondary" style="width:100%"
+        onclick="showHistory()">View History</button>
+    </div>
+    <div class="card">
+      <h2>AI Assistant ✦</h2>
+      <p class="muted small">Ask about your monthly checklist.</p>
+      <input class="field" id="aiQuestion"
+        placeholder="What is still pending?">
+      <button class="btn" style="width:100%" onclick="askAI()">Ask Assistant</button>
+      <div id="aiAnswer" class="small" style="margin-top:15px;line-height:1.7"></div>
+      <div class="muted small" style="margin-top:10px">
+        Local demo assistant. AI API integration comes in a later phase.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer>FlowExpense AI · Personal Commitment Tracker</footer>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+  <h2 id="modalTitle">Add Commitment</h2>
+  <label>Commitment name</label>
+  <input id="name" class="field" placeholder="e.g. Electricity">
+  <label>Category</label>
+  <select id="category" class="field">
+    <option>Utilities</option>
+    <option>Home</option>
+    <option>Family</option>
+    <option>Education</option>
+    <option>Transport</option>
+    <option>Subscription</option>
+    <option>Personal</option>
+    <option>Other</option>
+  </select>
+  <label>Optional amount (shown only on dashboard)</label>
+  <input id="money" class="field" type="number" min="0" step="0.01" placeholder="RM">
+  <div class="modal-actions">
+    <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn" onclick="saveItem()">Save</button>
+  </div>
+</div>
+</div>
+
+<script>
+const KEY = "flowexpense_ai_v1";
+const now = new Date();
+let selected = new Date(now.getFullYear(), now.getMonth(), 1);
+let editingId = null;
+
+let data = JSON.parse(localStorage.getItem(KEY) || "null");
+
+if (!data) {
+  data = {templates:[], months:{}};
+  save();
+}
+
+function keyOf(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth()+1).padStart(2,"0");
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function ensureMonth(date) {
+  const key = keyOf(date);
+  if (!data.months[key]) {
+    data.months[key] = {
+      items:data.templates
+        .filter(t => t.active)
+        .map(t => ({
+          id:crypto.randomUUID(),
+          templateId:t.id,
+          name:t.name,
+          category:t.category,
+          amount:t.amount || 0,
+          done:false
+        }))
+    };
+    save();
+  }
+}
+
+function current() {
+  ensureMonth(selected);
+  return data.months[keyOf(selected)];
+}
+
+function money(n) {
+  return "RM" + Number(n || 0).toLocaleString("en-MY",{
+    minimumFractionDigits:2,maximumFractionDigits:2
+  });
+}
+
+function render() {
+  ensureMonth(selected);
+  const month = current();
+  const items = month.items;
+  const done = items.filter(i=>i.done).length;
+  const total = items.length;
+  const pending = total-done;
+  const percent = total ? Math.round(done/total*100) : 0;
+  const amount = items.reduce((s,i)=>s+Number(i.amount||0),0);
+
+  document.getElementById("monthTitle").textContent =
+    selected.toLocaleDateString("en-MY",{month:"long",year:"numeric"});
+  document.getElementById("total").textContent = total;
+  document.getElementById("completed").textContent = done;
+  document.getElementById("pending").textContent = pending;
+  document.getElementById("amount").textContent = money(amount);
+  document.getElementById("percent").textContent = percent+"%";
+  document.getElementById("progressFill").style.width = percent+"%";
+
+  const list = document.getElementById("items");
+  list.innerHTML = "";
+
+  if (!total) {
+    list.innerHTML = '<div class="list-empty">No commitments yet.<br>Add your first item.</div>';
+  }
+
+  items.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "check";
+    check.checked = item.done;
+    check.onchange = () => {
+      item.done = check.checked;
+      save();render();
+    };
+
+    const info = document.createElement("div");
+    info.className = "item-name"+(item.done?" done":"");
+    const title = document.createElement("div");
+    title.textContent = item.name;
+    const cat = document.createElement("span");
+    cat.className = "category";
+    cat.textContent = item.category;
+    info.append(title,cat);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const edit = document.createElement("button");
+    edit.textContent = "✎";
+    edit.title = "Edit";
+    edit.onclick = ()=>openEdit(item.id);
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.title = "Delete";
+    del.onclick = ()=>deleteItem(item.id);
+    actions.append(edit,del);
+
+    row.append(check,info,actions);
+    list.append(row);
+  });
+}
+
+function changeMonth(amount) {
+  selected.setMonth(selected.getMonth()+amount);
+  render();
+}
+
+function openAdd() {
+  editingId = null;
+  document.getElementById("modalTitle").textContent="Add Commitment";
+  document.getElementById("name").value="";
+  document.getElementById("category").value="Utilities";
+  document.getElementById("money").value="";
+  document.getElementById("modal").classList.add("show");
+}
+
+function openEdit(id) {
+  const item = current().items.find(i=>i.id===id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById("modalTitle").textContent="Edit Commitment";
+  document.getElementById("name").value=item.name;
+  document.getElementById("category").value=item.category;
+  document.getElementById("money").value=item.amount || "";
+  document.getElementById("modal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+function saveItem() {
+  const name = document.getElementById("name").value.trim();
+  if (!name) return alert("Please enter a commitment name.");
+
+  const category = document.getElementById("category").value;
+  const amount = Math.max(0,Number(document.getElementById("money").value)||0);
+  const items = current().items;
+
+  if (editingId) {
+    const item = items.find(i=>i.id===editingId);
+    if (item) {
+      item.name=name;item.category=category;item.amount=amount;
+      const template = data.templates.find(t=>t.id===item.templateId);
+      if (template) {
+        template.name=name;template.category=category;template.amount=amount;
+      }
+    }
+  } else {
+    const template = {
+      id:crypto.randomUUID(),name,category,amount,active:true
+    };
+    data.templates.push(template);
+    items.push({
+      id:crypto.randomUUID(),templateId:template.id,
+      name,category,amount,done:false
+    });
+  }
+
+  save();closeModal();render();
+}
+
+function deleteItem(id) {
+  if (!confirm("Delete this commitment and stop its monthly recurrence?")) return;
+  const items = current().items;
+  const item = items.find(i=>i.id===id);
+  current().items = items.filter(i=>i.id!==id);
+  if (item && item.templateId) {
+    const t = data.templates.find(t=>t.id===item.templateId);
+    if (t) t.active=false;
+  }
+  save();render();
+}
+
+function copyPrevious() {
+  const previous = new Date(selected.getFullYear(),selected.getMonth()-1,1);
+  const source = data.months[keyOf(previous)];
+  if (!source) return alert("No previous month record found.");
+  if (!confirm("Copy previous month's items into this month? Existing items will be replaced.")) return;
+
+  current().items = source.items.map(i=>({
+    id:crypto.randomUUID(),templateId:i.templateId,
+    name:i.name,category:i.category,amount:i.amount||0,done:false
+  }));
+  save();render();
+}
+
+function showHistory() {
+  const keys = Object.keys(data.months).sort().reverse();
+  let output = keys.map(k=>{
+    const m=data.months[k];
+    const done=m.items.filter(i=>i.done).length;
+    return `<div class="history-row"><span>${k}</span><strong>${done}/${m.items.length} completed</strong></div>`;
+  }).join("");
+  const w=window.open("","_blank");
+  if (!w) return alert("Please allow pop-ups to view history.");
+  w.document.write(`<body style="background:#10141d;color:#eee;font:16px Arial;padding:25px"><h2>FlowExpense History</h2>${output || "No history yet."}</body>`);
+}
+
+function exportCSV() {
+  const rows=[["Commitment","Category","Status","Amount"]];
+  current().items.forEach(i=>rows.push([
+    i.name,i.category,i.done?"Completed":"Pending",i.amount||0
+  ]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="flowexpense-"+keyOf(selected)+".csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+function askAI() {
+  const q=document.getElementById("aiQuestion").value.toLowerCase();
+  const items=current().items;
+  const pending=items.filter(i=>!i.done);
+  let answer="";
+  if (q.includes("pending") || q.includes("belum")) {
+    answer=pending.length
+      ? "Pending commitments:<br>"+pending.map(i=>"• "+escapeHTML(i.name)).join("<br>")
+      : "All commitments are completed. Well done!";
+  } else if (q.includes("complete") || q.includes("selesai")) {
+    answer=items.filter(i=>i.done).length+" of "+items.length+" commitments completed.";
+  } else {
+    answer="You have "+pending.length+" pending commitments and "+
+      items.filter(i=>i.done).length+" completed commitments this month.";
+  }
+  document.getElementById("aiAnswer").innerHTML=answer;
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
