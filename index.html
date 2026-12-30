@@ -80,6 +80,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <p class="small" id="empty"></p>
     </section>
     <section class="panel">
+      
+<section class="panel">
+  <h3><span class="gold">Calendar</span> — Due Dates</h3>
+  <div id="calendar"></div>
+</section>
+<section class="panel">
+  <h3><span class="gold">Reports</span> — Monthly Summary</h3>
+  <div id="report"></div>
+  <button class="secondary" id="exportBtn">Export CSV</button>
+</section>
       <h3>Tambah Commitment</h3>
       <label>Nama item</label><input id="newTitle" placeholder="Contoh: Bil elektrik TNB">
       <label>Kategori</label>
@@ -87,7 +97,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <option>Bil</option><option>Rumah</option><option>Keluarga</option>
         <option>Pendidikan</option><option>Lain-lain</option>
       </select>
-      <label>Jumlah (RM) — pilihan, untuk dashboard sahaja</label>
+      <label>Jumlah (RM) — pilihan, untuk dashboard sahaja</label>    
+<label>Tarikh akhir komitmen</label>
+<input id="newDueDate" type="date">
+
       <input id="newAmount" type="number" min="0" step="0.01" placeholder="Contoh: 120">
       <label><input id="recurring" type="checkbox" checked style="width:auto"> Ulang setiap bulan</label>
       <button id="addBtn">+ Tambah Item</button>
